@@ -1,0 +1,11 @@
+{
+  "target_page_url": "https://www.facebook.com/profile.php?id=61596665110405",
+  "connection_mode": "cdp",
+  "cdp_port": 9222,
+  "chrome_profile_dir": "./chrome_fb_profile",
+  "timeout_seconds": 240,
+  "copyright_wait_seconds": 30,
+  "auto_close_chrome_seconds": 30,
+  "auto_publish": true,
+  "chrome_binary_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+}

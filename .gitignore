@@ -1,0 +1,40 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Chrome browser profile & automation sessions (CRITICAL: contains cookies/auth)
+chrome_fb_profile/
+backups/
+
+# Local environment configuration
+.env
+
+# Exported and source video files
+exports/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# Root screenshot / image test artifacts
+/*.png
+!assets/*.png
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE / Editor folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
