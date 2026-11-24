@@ -454,7 +454,7 @@ def run_uploader():
     args = parser.parse_args()
 
     print("\n" + "=" * 65)
-    print("      Facebook Page Video Uploader (Browser Automation)      ")
+    print("        LoopFlow - Video Uploader & Auto-Publisher (CLI)      ")
     print("=" * 65)
 
     # 1. Video Path

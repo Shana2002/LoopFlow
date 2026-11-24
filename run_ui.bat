@@ -1,9 +1,9 @@
 @echo off
-title Facebook Video Studio Dashboard
+title LoopFlow Studio Dashboard
 cd /d "%~dp0"
 
 echo =================================================================
-echo        Launching Facebook Video Studio Dashboard (UI)
+echo             Launching LoopFlow Studio Dashboard (UI)
 echo =================================================================
 echo.
 
@@ -15,7 +15,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 
-echo [*] Starting local automation dashboard at http://localhost:5000 ...
+echo [*] Starting LoopFlow automation dashboard at http://localhost:5000 ...
 python app.py
 
 pause

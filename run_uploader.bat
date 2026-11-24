@@ -1,10 +1,10 @@
 @echo off
 setlocal
-title Facebook Page Video Uploader
+title LoopFlow CLI Uploader
 cd /d "%~dp0"
 
 echo ======================================================================
-echo              Facebook Page Video Uploader (Browser Automation)
+echo           LoopFlow - Video Uploader & Automation Engine
 echo ======================================================================
 echo.
 

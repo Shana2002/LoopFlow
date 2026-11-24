@@ -663,8 +663,8 @@ class AppRequestHandler(SimpleHTTPRequestHandler):
 def run_server():
     server = ThreadingHTTPServer(("127.0.0.1", PORT), AppRequestHandler)
     print("\n" + "=" * 65)
-    print(f"      Facebook Video Studio Dashboard Running on:           ")
-    print(f"             http://localhost:{PORT}                         ")
+    print("           LoopFlow - Autonomous AI Video & Social Studio      ")
+    print(f"               Web Dashboard: http://localhost:{PORT}          ")
     print("=" * 65)
 
     def launch_browser():
