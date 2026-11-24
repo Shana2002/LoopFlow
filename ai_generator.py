@@ -77,9 +77,87 @@ class GoogleFlowGenerator:
 
         raise TimeoutError("Timed out waiting for Google login. Please sign in to Google in Chrome and retry.")
 
+    def configure_flow_settings(self, page: Page, progress_callback=None):
+        """
+        Configures Google Flow with:
+        - Mode: Video
+        - Sub-type: Ingredients
+        - Aspect Ratio: 9:16
+        - Model: Omni 1.2 Flash
+        - Resolution: 720p
+        - Length: 10 seconds (slider value = 7)
+        - Outputs: 1 output (x1)
+        """
+        print("[*] Configuring Google Flow settings...", flush=True)
+        if progress_callback:
+            progress_callback(20, "Configuring Google Flow (Omni 1.2, 9:16, 720p, 10s, x1)...")
+
+        settings_btn = page.locator("button[aria-label='Settings trigger']").first
+        if not settings_btn.is_visible():
+            time.sleep(1)
+
+        settings_btn.click()
+        time.sleep(1)
+
+        # 1. Mode: Video
+        video_btn = page.locator("button:has-text('videocam Video'), button:has-text('Video')").first
+        if video_btn.is_visible():
+            video_btn.click()
+            time.sleep(0.5)
+
+        # 2. Sub-type: Ingredients
+        ingredients_btn = page.locator("flow-toggles[aria-label='Video type'] button:has-text('Ingredients'), button:has-text('chrome_extension Ingredients'), button:has-text('Ingredients')").first
+        if ingredients_btn.is_visible():
+            ingredients_btn.click()
+            time.sleep(0.4)
+
+        # 3. Aspect Ratio: 9:16
+        aspect_btn = page.locator("button:has-text('crop_9_16 9:16'), button:has-text('9:16')").first
+        if aspect_btn.is_visible():
+            aspect_btn.click()
+            time.sleep(0.4)
+
+        # 4. Model: Omni 1.2 Flash
+        model_btn = page.locator("button[aria-label='Select model family']").first
+        if model_btn.is_visible():
+            current_model = model_btn.inner_text().strip()
+            if "omni 1.2" not in current_model.lower():
+                model_btn.click()
+                time.sleep(0.8)
+                omni_opt = page.locator("button:has-text('Omni 1.2 Flash'), [role='option']:has-text('Omni 1.2 Flash'), [role='menuitem']:has-text('Omni 1.2 Flash')").first
+                if omni_opt.is_visible():
+                    omni_opt.click()
+                    time.sleep(0.5)
+
+        # 5. Resolution: 720p
+        res_btn = page.locator("flow-toggles[aria-label='Video resolution'] button:has-text('720p'), button:has-text('720p')").first
+        if res_btn.is_visible():
+            res_btn.click()
+            time.sleep(0.4)
+
+        # 6. Length: 10 seconds (slider value 7)
+        length_input = page.locator("input[aria-label='Length'], [role='slider'][aria-label='Length']").first
+        if length_input.is_visible():
+            try:
+                length_input.evaluate("el => { el.value = 7; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }")
+                time.sleep(0.3)
+            except Exception:
+                pass
+
+        # 7. Outputs: 1 output (x1)
+        x1_btn = page.locator("button:has-text('x1')").first
+        if x1_btn.is_visible():
+            x1_btn.click()
+            time.sleep(0.4)
+
+        # Close settings popup
+        page.keyboard.press("Escape")
+        time.sleep(0.5)
+        print("[+] Google Flow settings applied: Video · Omni 1.2 Flash · 9:16 · Ingredients · 720p · 10s · x1", flush=True)
+
     def generate(self, prompt: str, aspect_ratio: str = "9:16", timeout_sec: int = 360, progress_callback=None) -> Path:
         """
-        Executes prompt submission and downloads the generated video.
+        Executes prompt submission on Google Flow and downloads the generated video.
         """
         self.ensure_chrome_connected()
 
@@ -88,10 +166,10 @@ class GoogleFlowGenerator:
             browser = p.chromium.connect_over_cdp(f"http://localhost:{self.port}")
             context = browser.contexts[0] if browser.contexts else browser.new_context()
 
-            # Find or open Google Flow tab
+            # Find active Google Flow tab
             flow_page = None
             for pg in context.pages:
-                if "flow.google.com" in pg.url or "accounts.google.com" in pg.url:
+                if "flow.google.com" in pg.url:
                     flow_page = pg
                     break
 
@@ -100,109 +178,52 @@ class GoogleFlowGenerator:
 
             # Ensure authenticated
             self.wait_for_login(flow_page, timeout_sec=120, progress_callback=progress_callback)
+            flow_page.bring_to_front()
+            time.sleep(2)
 
             print(f"\n[*] Active Google Flow URL: {flow_page.url}", flush=True)
-            time.sleep(3)
 
-            # 1. Look for prompt input box
+            # 1. Configure settings as requested: Video, Omni 1.2 Flash, 9:16, Ingredients, 720p, 10s, x1
+            self.configure_flow_settings(flow_page, progress_callback=progress_callback)
+
+            # Count existing cards before generation
+            existing_cards_count = flow_page.locator("button[flowhotbarbutton][aria-label='More options']").count()
+
+            # 2. Enter Prompt into [aria-label='What do you want to create?']
             if progress_callback:
-                progress_callback(20, "Locating Google Flow prompt input...")
+                progress_callback(32, f"Entering prompt: {prompt[:45]}...")
 
-            prompt_selectors = [
-                "textarea[placeholder*='prompt' i]",
-                "textarea[placeholder*='describe' i]",
-                "textarea[placeholder*='idea' i]",
-                "div[contenteditable='true']",
-                "[aria-label*='prompt' i]",
-                "textarea",
-                "input[placeholder*='prompt' i]"
-            ]
+            prompt_div = flow_page.locator("[aria-label='What do you want to create?'], div[contenteditable='true']").first
+            if not prompt_div.is_visible():
+                time.sleep(1)
 
-            prompt_input = None
-            for sel in prompt_selectors:
-                loc = flow_page.locator(sel)
-                if loc.count() > 0:
-                    for i in range(loc.count()):
-                        el = loc.nth(i)
-                        if el.is_visible():
-                            prompt_input = el
-                            break
-                if prompt_input:
-                    break
+            prompt_div.click()
+            time.sleep(0.4)
+            prompt_div.fill(prompt)
+            time.sleep(0.8)
 
-            if not prompt_input:
-                # May need to click "New Project" or "Create Video" first
-                new_project_btn = flow_page.locator("button:has-text('New project'), button:has-text('Create'), a:has-text('New project'), [aria-label*='New project' i]").first
-                if new_project_btn.count() > 0 and new_project_btn.is_visible():
-                    print("[*] Clicking 'New Project'...")
-                    new_project_btn.click()
-                    time.sleep(3)
-                    # Retry finding prompt input
-                    for sel in prompt_selectors:
-                        loc = flow_page.locator(sel).first
-                        if loc.count() > 0 and loc.is_visible():
-                            prompt_input = loc
-                            break
-
-            if not prompt_input:
-                flow_page.screenshot(path="assets/flow_workspace_debug.png")
-                raise RuntimeError("Could not locate the prompt input box in Google Flow workspace. Screenshot saved to assets/flow_workspace_debug.png")
-
-            # 2. Enter Prompt
-            print(f"[*] Entering prompt: {prompt[:60]}...", flush=True)
+            # 3. Click 'Start generation'
+            print("[*] Submitting prompt (Clicking 'Start generation')...", flush=True)
             if progress_callback:
-                progress_callback(30, f"Entering prompt: {prompt[:45]}...")
+                progress_callback(38, "Submitting prompt to Google Omni 1.2 Flash...")
 
-            prompt_input.click()
-            time.sleep(0.5)
-            prompt_input.fill(prompt)
-            time.sleep(1)
-
-            # 3. Configure Aspect Ratio (e.g. 9:16 for vertical reels)
-            try:
-                aspect_btn = flow_page.locator(f"button:has-text('{aspect_ratio}'), [aria-label*='{aspect_ratio}'], button:has-text('Portrait'), button:has-text('Vertical')").first
-                if aspect_btn.count() > 0 and aspect_btn.is_visible():
-                    print(f"[*] Setting aspect ratio: {aspect_ratio}...", flush=True)
-                    aspect_btn.click()
-                    time.sleep(1)
-            except Exception:
-                pass
-
-            # 4. Click Generate
-            print("[*] Submitting prompt (Clicking 'Generate')...", flush=True)
-            if progress_callback:
-                progress_callback(40, "Submitting prompt to Google Veo/Flow...")
-
-            generate_selectors = [
-                "button:has-text('Generate')",
-                "button[aria-label*='Generate' i]",
-                "button:has-text('Create')",
-                "button[type='submit']"
-            ]
-
-            gen_btn = None
-            for sel in generate_selectors:
-                loc = flow_page.locator(sel).first
-                if loc.count() > 0 and loc.is_visible():
-                    gen_btn = loc
-                    break
-
-            if gen_btn:
-                gen_btn.click()
+            start_btn = flow_page.locator("button[aria-label='Start generation'], button[type='submit']").first
+            if start_btn.is_visible():
+                start_btn.click()
             else:
-                prompt_input.press("Enter")
+                prompt_div.press("Enter")
 
-            time.sleep(3)
+            time.sleep(4)
 
-            # 5. Monitor Generation Progress
-            print("[*] Waiting for video generation to complete...", flush=True)
+            # 4. Monitor Generation Progress
+            print("[*] Waiting for Omni 1.2 Flash video generation to complete...", flush=True)
             start_gen_time = time.time()
             output_video_path = None
 
             while time.time() - start_gen_time < timeout_sec:
                 elapsed = int(time.time() - start_gen_time)
 
-                # Look for progress indicators or percentage
+                # Check if progress spinner / text is visible
                 progress_text = ""
                 try:
                     pct_el = flow_page.locator("text=/%/").first
@@ -215,43 +236,44 @@ class GoogleFlowGenerator:
                 print(f"[*] Generating video... ({elapsed}s elapsed){pct_display}  ", end="\r", flush=True)
 
                 if progress_callback:
-                    sim_pct = min(92, 40 + int(elapsed * 0.7))
-                    progress_callback(sim_pct, f"Google Flow generating video... {elapsed}s{pct_display}")
+                    sim_pct = min(92, 38 + int(elapsed * 0.6))
+                    progress_callback(sim_pct, f"Google Omni 1.2 generating video... {elapsed}s{pct_display}")
 
-                # Check if video is finished
-                # Look for download button, video element with blob/src, or ready status
-                download_btn = flow_page.locator("button[aria-label*='Download' i], a[download], button:has-text('Download')").first
-                video_el = flow_page.locator("video").first
+                # Check for active spinners or generating state
+                is_generating = flow_page.locator("mat-spinner, [class*='spinner'], [class*='loading'], [aria-label*='generating' i]").count() > 0
 
-                if download_btn.count() > 0 and download_btn.is_visible():
-                    print("\n[+] Video generation complete! Triggering download...", flush=True)
+                # Check if new completed card appeared (or wait at least 15s)
+                current_cards = flow_page.locator("button[flowhotbarbutton][aria-label='More options']").all()
+                if len(current_cards) > existing_cards_count or (elapsed > 20 and not is_generating and len(current_cards) > 0):
+                    time.sleep(2)
+                    print("\n[+] Video generated! Preparing download...", flush=True)
                     if progress_callback:
-                        progress_callback(95, "Video rendered! Downloading MP4...")
+                        progress_callback(94, "Video rendered! Downloading MP4...")
 
-                    timestamp = time.strftime("%Y%m%d_%H%M%S")
-                    save_path = UPLOADS_DIR / f"google_flow_{timestamp}.mp4"
+                    # Click More options on the latest generated card (first one)
+                    latest_more_btn = current_cards[0]
+                    latest_more_btn.click(force=True)
+                    time.sleep(1)
 
-                    try:
-                        with flow_page.expect_download(timeout=30000) as download_info:
-                            download_btn.click()
-                        download = download_info.value
-                        download.save_as(str(save_path))
-                        print(f"[+] Video downloaded to: {save_path.resolve()}", flush=True)
-                        output_video_path = save_path
-                        break
-                    except Exception as dl_err:
-                        print(f"[!] Standard download intercept failed ({dl_err}), checking video src...")
+                    download_item = flow_page.locator("[role='menuitem']:has-text('Download'), .mat-mdc-menu-item:has-text('Download')").first
+                    if download_item.is_visible():
+                        timestamp = time.strftime("%Y%m%d_%H%M%S")
+                        save_path = UPLOADS_DIR / f"google_flow_omni_{timestamp}.mp4"
 
-                if video_el.count() > 0 and video_el.is_visible():
-                    src = video_el.get_attribute("src") or ""
-                    if src.startswith("http") or src.startswith("blob:"):
-                        # If video is playing and finished
-                        pass
+                        try:
+                            with flow_page.expect_download(timeout=35000) as download_info:
+                                download_item.click()
+                            download = download_info.value
+                            download.save_as(str(save_path))
+                            print(f"[+] Google Flow video downloaded: {save_path.resolve()}", flush=True)
+                            output_video_path = save_path
+                            break
+                        except Exception as dl_err:
+                            print(f"[!] Download intercept: {dl_err}")
 
-                time.sleep(3)
+                time.sleep(4)
 
             if not output_video_path:
-                # Capture debug screenshot
                 flow_page.screenshot(path="assets/flow_generation_state.png")
                 raise TimeoutError(f"Video generation timed out after {timeout_sec}s. Screenshot saved to assets/flow_generation_state.png")
 
