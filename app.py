@@ -21,6 +21,7 @@ from fb_uploader import (
     handle_page_switch_prompt,
     handle_post_upload
 )
+from ai_generator import generate_video_with_ai
 from playwright.sync_api import sync_playwright
 
 PORT = 5000
@@ -41,11 +42,12 @@ UI_DIR.mkdir(parents=True, exist_ok=True)
 job_lock = threading.Lock()
 job_state = {
     "is_running": False,
-    "stage": "idle",       # "idle", "encoding", "uploading", "countdown", "success", "error"
+    "stage": "idle",       # "idle", "ai_generating", "encoding", "uploading", "countdown", "success", "error"
     "progress": 0,
     "message": "Ready",
     "logs": [],
     "exported_video": None,
+    "generated_video": None,
     "error": None
 }
 
@@ -214,6 +216,74 @@ def background_job_worker(video_path_str: str, caption: str, page_url: str, acti
             job_state["error"] = str(err)
             job_state["message"] = f"Failed: {err}"
         print(f"[ERROR in Job] {err}\n{tb}")
+
+
+def ai_background_worker(prompt: str, provider: str, aspect_ratio: str, caption: str, page_url: str, action: str, close_delay: int):
+    """
+    Executes AI video generation (Google Flow or Muse), then optionally
+    encodes with 1080p60 watermarks and uploads to Facebook.
+    """
+    global job_state
+
+    with job_lock:
+        job_state["is_running"] = True
+        job_state["stage"] = "ai_generating"
+        job_state["progress"] = 0
+        job_state["message"] = f"Generating video with {provider}..."
+        job_state["logs"].clear()
+        job_state["error"] = None
+        job_state["exported_video"] = None
+        job_state["generated_video"] = None
+
+    add_log(f"Starting AI video generation with provider: {provider}", "info")
+    add_log(f"Prompt: {prompt}", "info")
+
+    try:
+        def ai_progress(pct, msg):
+            scale = 0.4 if action == "generate_and_upload" else 1.0
+            update_job_progress(pct * scale, msg, stage="ai_generating")
+
+        # Step 1: AI Video Generation
+        generated_video_path = generate_video_with_ai(
+            prompt=prompt,
+            provider=provider,
+            aspect_ratio=aspect_ratio,
+            progress_callback=ai_progress
+        )
+
+        with job_lock:
+            job_state["generated_video"] = str(generated_video_path.resolve())
+
+        add_log(f"AI video generated successfully: {generated_video_path.name}", "success")
+
+        if action == "generate_only":
+            with job_lock:
+                job_state["progress"] = 100
+                job_state["stage"] = "success"
+                job_state["message"] = f"AI Video ready: {generated_video_path.name}"
+                job_state["is_running"] = False
+            add_log("Generation completed! Video ready for preview or export.", "success")
+            return
+
+        # Step 2: Auto-upload to Facebook with 1080p60 watermark
+        background_job_worker(
+            video_path_str=str(generated_video_path.resolve()),
+            caption=caption if caption else prompt[:140],
+            page_url=page_url,
+            action="export_and_upload",
+            close_delay=close_delay
+        )
+
+    except Exception as err:
+        import traceback
+        tb = traceback.format_exc()
+        add_log(f"AI Generation Error: {err}", "error")
+        with job_lock:
+            job_state["is_running"] = False
+            job_state["stage"] = "error"
+            job_state["error"] = str(err)
+            job_state["message"] = f"Failed: {err}"
+        print(f"[ERROR in AI Job] {err}\n{tb}")
 
 
 class AppRequestHandler(SimpleHTTPRequestHandler):
@@ -473,6 +543,40 @@ class AppRequestHandler(SimpleHTTPRequestHandler):
             )
             t.start()
             self.send_json({"success": True, "message": "Launching Chrome..."})
+            return
+
+        # 4. AI Video Generation (Google Flow / Muse)
+        elif path == "/api/ai/generate":
+            with job_lock:
+                if job_state["is_running"]:
+                    self.send_json({"error": "A job is already running"}, status=400)
+                    return
+
+            prompt = body.get("prompt", "").strip()
+            provider = body.get("provider", "google_flow").strip()
+            aspect_ratio = body.get("aspect_ratio", "9:16").strip()
+            caption = body.get("caption", "").strip()
+            page_url = body.get("page_url", "").strip()
+            action = body.get("action", "generate_only")
+            close_delay = int(body.get("close_delay", 30))
+
+            if not prompt:
+                self.send_json({"error": "Prompt cannot be empty"}, status=400)
+                return
+
+            if page_url:
+                cfg = load_config()
+                if cfg.get("target_page_url") != page_url:
+                    cfg["target_page_url"] = page_url
+                    save_config(cfg)
+
+            t = threading.Thread(
+                target=ai_background_worker,
+                args=(prompt, provider, aspect_ratio, caption, page_url, action, close_delay),
+                daemon=True
+            )
+            t.start()
+            self.send_json({"success": True, "message": f"AI Video generation with {provider} started"})
             return
 
         self.send_error(404, "Endpoint not found")
