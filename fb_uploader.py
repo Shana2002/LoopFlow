@@ -75,7 +75,8 @@ def start_chrome_cdp(chrome_path: str, port: int, profile_dir: Path, target_url:
         open_url
     ]
     print(f"[*] Launching Chrome with remote debugging on port {port}...")
-    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    detached_flags = 0x00000008 | 0x00000200 if sys.platform == "win32" else 0  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=detached_flags)
 
     for _ in range(15):
         time.sleep(1)

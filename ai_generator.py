@@ -261,6 +261,192 @@ class GoogleFlowGenerator:
             return output_video_path
 
 
+class MuseGenerator:
+    """
+    Automates video generation on Meta's Muse AI (https://muse.ai)
+    via Playwright connecting to Chrome CDP on port 9222.
+    """
+
+    def __init__(self, port: int = 9222):
+        self.port = port
+        self.url = "https://muse.ai"
+
+    def ensure_chrome_connected(self):
+        cfg = load_config()
+        if not is_cdp_port_open(self.port):
+            chrome_path = cfg.get("chrome_binary_path", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+            profile_dir = Path(cfg.get("chrome_profile_dir", "./chrome_fb_profile"))
+            print(f"[*] Chrome port {self.port} not open. Launching Chrome...")
+            start_chrome_cdp(chrome_path, self.port, profile_dir, self.url)
+
+    def is_logged_in(self, page: Page) -> bool:
+        """Checks if current page is inside authenticated Muse portal."""
+        # If showing "Log in or create an account" input or button
+        login_input = page.locator("input[placeholder*='Mobile number' i], input[placeholder*='email' i]")
+        if login_input.count() > 0 and login_input.first.is_visible():
+            return False
+        login_btn = page.locator("button:has-text('Log in'), a:has-text('Log in')")
+        if login_btn.count() > 0 and login_btn.first.is_visible():
+            return False
+        return True
+
+    def wait_for_login(self, page: Page, timeout_sec: int = 120, progress_callback=None):
+        print("[*] Checking Muse.ai authentication...", flush=True)
+        if progress_callback:
+            progress_callback(5, "Checking Muse.ai authentication...")
+
+        if not page.url.startswith("https://muse.ai"):
+            page.goto(self.url, wait_until="domcontentloaded", timeout=45000)
+            time.sleep(3)
+
+        start_time = time.time()
+        while time.time() - start_time < timeout_sec:
+            if self.is_logged_in(page):
+                print("[+] Muse.ai session authenticated!", flush=True)
+                if progress_callback:
+                    progress_callback(15, "Muse.ai logged in successfully!")
+                return True
+
+            remaining = int(timeout_sec - (time.time() - start_time))
+            msg = f"Please log in to Muse.ai in Chrome ({remaining}s remaining)..."
+            print(f"[*] {msg}", end="\r", flush=True)
+            if progress_callback:
+                progress_callback(10, msg)
+            time.sleep(2)
+
+        raise TimeoutError("Timed out waiting for Muse.ai login. Please log in in Chrome and retry.")
+
+    def generate(self, prompt: str, aspect_ratio: str = "9:16", timeout_sec: int = 360, progress_callback=None) -> Path:
+        self.ensure_chrome_connected()
+
+        with sync_playwright() as p:
+            print(f"[*] Connecting to Chrome CDP at http://localhost:{self.port}...", flush=True)
+            browser = p.chromium.connect_over_cdp(f"http://localhost:{self.port}")
+            context = browser.contexts[0] if browser.contexts else browser.new_context()
+
+            # Find or open Muse tab
+            muse_page = None
+            for pg in context.pages:
+                if "muse.ai" in pg.url:
+                    muse_page = pg
+                    break
+
+            if not muse_page:
+                muse_page = context.new_page()
+
+            # Ensure authenticated
+            self.wait_for_login(muse_page, timeout_sec=120, progress_callback=progress_callback)
+
+            print(f"\n[*] Active Muse.ai URL: {muse_page.url}", flush=True)
+            time.sleep(3)
+
+            # 1. Locate prompt input box
+            if progress_callback:
+                progress_callback(20, "Locating Muse AI prompt input...")
+
+            prompt_selectors = [
+                "textarea[placeholder*='prompt' i]",
+                "textarea[placeholder*='Ask' i]",
+                "textarea[placeholder*='message' i]",
+                "textarea[placeholder*='describe' i]",
+                "div[contenteditable='true']",
+                "textarea",
+                "input[placeholder*='Ask' i]"
+            ]
+
+            prompt_input = None
+            for sel in prompt_selectors:
+                loc = muse_page.locator(sel)
+                if loc.count() > 0 and loc.first.is_visible():
+                    prompt_input = loc.first
+                    break
+
+            if not prompt_input:
+                create_btn = muse_page.locator("button:has-text('Create'), button:has-text('New'), a:has-text('Create'), [aria-label*='Create' i]").first
+                if create_btn.count() > 0 and create_btn.is_visible():
+                    print("[*] Clicking 'Create'...")
+                    create_btn.click()
+                    time.sleep(3)
+                    for sel in prompt_selectors:
+                        loc = muse_page.locator(sel).first
+                        if loc.count() > 0 and loc.is_visible():
+                            prompt_input = loc
+                            break
+
+            if not prompt_input:
+                muse_page.screenshot(path="assets/muse_workspace_debug.png")
+                raise RuntimeError("Could not find prompt input in Muse.ai. Screenshot saved to assets/muse_workspace_debug.png")
+
+            # 2. Enter Prompt
+            video_prompt = f"Generate a video: {prompt}" if "video" not in prompt.lower() else prompt
+            print(f"[*] Entering prompt: {video_prompt[:60]}...", flush=True)
+            if progress_callback:
+                progress_callback(35, f"Entering prompt: {video_prompt[:45]}...")
+
+            prompt_input.click()
+            time.sleep(0.5)
+            prompt_input.fill(video_prompt)
+            time.sleep(1)
+
+            # 3. Submit
+            print("[*] Submitting prompt to Muse AI...", flush=True)
+            if progress_callback:
+                progress_callback(45, "Submitting prompt to Muse AI...")
+
+            send_btn = muse_page.locator("button[aria-label*='Send' i], button:has-text('Generate'), button:has-text('Send'), button[type='submit']").first
+            if send_btn.count() > 0 and send_btn.is_visible():
+                send_btn.click()
+            else:
+                prompt_input.press("Enter")
+
+            time.sleep(4)
+
+            # 4. Monitor Generation Progress
+            print("[*] Waiting for Muse AI video generation to complete...", flush=True)
+            start_gen_time = time.time()
+            output_video_path = None
+
+            while time.time() - start_gen_time < timeout_sec:
+                elapsed = int(time.time() - start_gen_time)
+                print(f"[*] Generating video... ({elapsed}s elapsed)  ", end="\r", flush=True)
+                if progress_callback:
+                    sim_pct = min(92, 45 + int(elapsed * 0.7))
+                    progress_callback(sim_pct, f"Muse AI generating video... {elapsed}s elapsed")
+
+                download_btn = muse_page.locator("button[aria-label*='Download' i], a[download], button:has-text('Download')").first
+                video_el = muse_page.locator("video").first
+
+                if download_btn.count() > 0 and download_btn.is_visible():
+                    print("\n[+] Muse video ready! Downloading MP4...", flush=True)
+                    if progress_callback:
+                        progress_callback(95, "Video rendered! Downloading MP4...")
+
+                    timestamp = time.strftime("%Y%m%d_%H%M%S")
+                    save_path = UPLOADS_DIR / f"muse_{timestamp}.mp4"
+
+                    try:
+                        with muse_page.expect_download(timeout=30000) as download_info:
+                            download_btn.click()
+                        download = download_info.value
+                        download.save_as(str(save_path))
+                        print(f"[+] Muse video downloaded to: {save_path.resolve()}", flush=True)
+                        output_video_path = save_path
+                        break
+                    except Exception as dl_err:
+                        print(f"[!] Download intercept note: {dl_err}")
+
+                time.sleep(3)
+
+            if not output_video_path:
+                muse_page.screenshot(path="assets/muse_generation_state.png")
+                raise TimeoutError(f"Muse video generation timed out after {timeout_sec}s. Screenshot saved to assets/muse_generation_state.png")
+
+            if progress_callback:
+                progress_callback(100, f"Generated: {output_video_path.name}")
+
+            return output_video_path
+
+
 def generate_video_with_ai(prompt: str, provider: str = "google_flow", aspect_ratio: str = "9:16", progress_callback=None) -> Path:
     """
     Unified entry point for AI Video generation.
@@ -270,7 +456,8 @@ def generate_video_with_ai(prompt: str, provider: str = "google_flow", aspect_ra
         generator = GoogleFlowGenerator()
         return generator.generate(prompt, aspect_ratio=aspect_ratio, progress_callback=progress_callback)
     elif provider == "muse":
-        raise NotImplementedError("Muse video generator integration in progress.")
+        generator = MuseGenerator()
+        return generator.generate(prompt, aspect_ratio=aspect_ratio, progress_callback=progress_callback)
     else:
         raise ValueError(f"Unknown AI generator provider: {provider}")
 
