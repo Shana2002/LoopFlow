@@ -1,12 +1,13 @@
 import os
 import sys
+import re
 import time
 import json
 import urllib.parse
 from pathlib import Path
 from playwright.sync_api import sync_playwright, Page, TimeoutError as PlaywrightTimeoutError
 
-from fb_uploader import is_cdp_port_open, start_chrome_cdp, load_config
+from fb_uploader import is_cdp_port_open, start_chrome_cdp, load_config, save_config
 
 BASE_DIR = Path(__file__).parent.resolve()
 UPLOADS_DIR = BASE_DIR / "uploads"
@@ -76,6 +77,69 @@ class GoogleFlowGenerator:
             time.sleep(2)
 
         raise TimeoutError("Timed out waiting for Google login. Please sign in to Google in Chrome and retry.")
+
+    def ensure_project(self, page: Page, progress_callback=None) -> str:
+        """
+        Navigates to the saved project ID, or creates a new project and saves its ID in config.json.
+        """
+        cfg = load_config()
+        saved_id = cfg.get("flow_project_id", "").strip()
+
+        # 1. If we have a saved project ID, navigate directly to it
+        if saved_id:
+            target_url = f"https://flow.google.com/project/{saved_id}"
+            if not page.url.startswith(target_url):
+                print(f"[*] Navigating to saved Google Flow project: {saved_id}...", flush=True)
+                if progress_callback:
+                    progress_callback(12, f"Opening saved project ({saved_id[:8]}...)...")
+                try:
+                    page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
+                    time.sleep(3)
+                except Exception as e:
+                    print(f"[!] Navigation note: {e}")
+
+            # Verify project loaded
+            if page.locator("button[aria-label='Settings trigger'], [aria-label='What do you want to create?']").count() > 0:
+                print(f"[+] Loaded saved Google Flow project ID: {saved_id}", flush=True)
+                return saved_id
+            else:
+                print(f"[!] Saved project {saved_id} not reachable. Looking for active or new project...", flush=True)
+
+        # 2. Check if current open page is already on a valid project
+        m = re.search(r"/project/([a-f0-9-]+)", page.url)
+        if m:
+            active_id = m.group(1)
+            cfg["flow_project_id"] = active_id
+            cfg["flow_project_url"] = page.url
+            save_config(cfg)
+            print(f"[+] Detected active project ID: {active_id}. Saved to config.json", flush=True)
+            return active_id
+
+        # 3. Create a brand new project if not saved
+        print("[*] Creating a new Google Flow project...", flush=True)
+        if progress_callback:
+            progress_callback(14, "Creating a new Google Flow project...")
+
+        page.goto("https://flow.google.com/", wait_until="domcontentloaded", timeout=45000)
+        time.sleep(3)
+
+        new_btn = page.locator("button:has-text('New project'), a:has-text('New project'), [aria-label*='New project' i]").first
+        if new_btn.is_visible():
+            new_btn.click()
+            time.sleep(4)
+
+        for _ in range(15):
+            m = re.search(r"/project/([a-f0-9-]+)", page.url)
+            if m:
+                new_id = m.group(1)
+                cfg["flow_project_id"] = new_id
+                cfg["flow_project_url"] = page.url
+                save_config(cfg)
+                print(f"[+] Created and saved new Google Flow project ID: {new_id}", flush=True)
+                return new_id
+            time.sleep(1)
+
+        return ""
 
     def configure_flow_settings(self, page: Page, progress_callback=None):
         """
@@ -179,9 +243,13 @@ class GoogleFlowGenerator:
             # Ensure authenticated
             self.wait_for_login(flow_page, timeout_sec=120, progress_callback=progress_callback)
             flow_page.bring_to_front()
+            time.sleep(1)
+
+            # Ensure project is loaded or created and saved
+            project_id = self.ensure_project(flow_page, progress_callback=progress_callback)
             time.sleep(2)
 
-            print(f"\n[*] Active Google Flow URL: {flow_page.url}", flush=True)
+            print(f"\n[*] Active Google Flow URL: {flow_page.url} (Project: {project_id})", flush=True)
 
             # 1. Configure settings as requested: Video, Omni 1.2 Flash, 9:16, Ingredients, 720p, 10s, x1
             self.configure_flow_settings(flow_page, progress_callback=progress_callback)
@@ -240,36 +308,67 @@ class GoogleFlowGenerator:
                     progress_callback(sim_pct, f"Google Omni 1.2 generating video... {elapsed}s{pct_display}")
 
                 # Check for active spinners or generating state
-                is_generating = flow_page.locator("mat-spinner, [class*='spinner'], [class*='loading'], [aria-label*='generating' i]").count() > 0
+                is_generating = flow_page.locator(
+                    "mat-spinner, flow-spinner, flow-progress-bar, [class*='spinner'], [class*='loading'], [class*='progress'], [role='progressbar'], [aria-label*='generating' i]"
+                ).count() > 0
 
-                # Check if new completed card appeared (or wait at least 15s)
+                # Check if new completed card appeared (or rendered after minimum duration)
                 current_cards = flow_page.locator("button[flowhotbarbutton][aria-label='More options']").all()
-                if len(current_cards) > existing_cards_count or (elapsed > 20 and not is_generating and len(current_cards) > 0):
+                has_new_card = len(current_cards) > existing_cards_count
+                has_completed = (has_new_card or elapsed > 25) and not is_generating and len(current_cards) > 0
+
+                if has_completed:
                     time.sleep(2)
-                    print("\n[+] Video generated! Preparing download...", flush=True)
+                    print("\n[+] Video generated! Preparing download from Google Flow...", flush=True)
                     if progress_callback:
                         progress_callback(94, "Video rendered! Downloading MP4...")
+
+                    # Close any open popups or menus
+                    flow_page.keyboard.press("Escape")
+                    time.sleep(0.3)
 
                     # Click More options on the latest generated card (first one)
                     latest_more_btn = current_cards[0]
                     latest_more_btn.click(force=True)
-                    time.sleep(1)
+                    time.sleep(0.8)
 
                     download_item = flow_page.locator("[role='menuitem']:has-text('Download'), .mat-mdc-menu-item:has-text('Download')").first
                     if download_item.is_visible():
+                        # Open submenu (hover and click)
+                        download_item.hover()
+                        time.sleep(0.3)
+                        download_item.click()
+                        time.sleep(0.8)
+
+                        # Locate 720p Original size option in submenu
+                        target_opt = flow_page.locator("[role='menuitem']:has-text('720p'), [role='menuitem']:has-text('Original size')").first
+                        try:
+                            target_opt.wait_for(state="visible", timeout=6000)
+                        except Exception:
+                            # Retry clicking download item if submenu didn't open immediately
+                            download_item.click()
+                            time.sleep(0.6)
+
+                        if not target_opt.is_visible():
+                            target_opt = flow_page.locator("[role='menuitem']:has-text('720p'), [role='menuitem']:has-text('Original size'), [role='menuitem']:has-text('1080p')").first
+
                         timestamp = time.strftime("%Y%m%d_%H%M%S")
                         save_path = UPLOADS_DIR / f"google_flow_omni_{timestamp}.mp4"
 
                         try:
-                            with flow_page.expect_download(timeout=35000) as download_info:
-                                download_item.click()
+                            with flow_page.expect_download(timeout=40000) as download_info:
+                                target_opt.click()
                             download = download_info.value
                             download.save_as(str(save_path))
-                            print(f"[+] Google Flow video downloaded: {save_path.resolve()}", flush=True)
-                            output_video_path = save_path
-                            break
+
+                            if save_path.exists() and save_path.stat().st_size > 1000:
+                                print(f"[+] Google Flow video downloaded: {save_path.resolve()} ({save_path.stat().st_size} bytes)", flush=True)
+                                output_video_path = save_path
+                                break
+                            else:
+                                print(f"[!] Downloaded file empty or missing: {save_path}")
                         except Exception as dl_err:
-                            print(f"[!] Download intercept: {dl_err}")
+                            print(f"[!] Download intercept error: {dl_err}")
 
                 time.sleep(4)
 

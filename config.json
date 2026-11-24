@@ -7,5 +7,7 @@
   "copyright_wait_seconds": 30,
   "auto_close_chrome_seconds": 30,
   "auto_publish": true,
-  "chrome_binary_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  "chrome_binary_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "flow_project_id": "50e2cd14-8014-43fa-bb63-9df5a5b1a87a",
+  "flow_project_url": "https://flow.google.com/project/50e2cd14-8014-43fa-bb63-9df5a5b1a87a"
 }

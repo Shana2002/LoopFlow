@@ -192,6 +192,20 @@
               </div>
             </div>
 
+            <!-- Google Flow Project ID selector & state -->
+            <div id="flow-project-container" class="space-y-1 pt-1">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Google Flow Project ID:</span>
+                <button type="button" onclick="clearFlowProjectId()" class="text-purple-400 hover:text-purple-300 transition text-[10px] flex items-center gap-1">
+                  <i data-lucide="plus-circle" class="w-3 h-3"></i> Create New Project
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="flow-project-id-input" placeholder="e.g. 50e2cd14-8014-43fa-bb63-9df5a5b1a87a (Auto-saved)" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono focus:border-purple-500 focus:outline-none transition">
+                <button type="button" onclick="clearFlowProjectId()" class="px-2.5 py-1 bg-dark-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-[11px] text-slate-300" title="Clear to create new project">Reset</button>
+              </div>
+            </div>
+
             <!-- Auto-configured parameters badge -->
             <div id="ai-flow-config-badge" class="px-3 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-between text-[11px] text-purple-300">
               <span class="flex items-center gap-1.5">
@@ -705,6 +719,9 @@
         const cfg = data.config || {};
 
         if (cfg.target_page_url) document.getElementById("page-url-input").value = cfg.target_page_url;
+        if (cfg.flow_project_id && document.getElementById("flow-project-id-input")) {
+          document.getElementById("flow-project-id-input").value = cfg.flow_project_id;
+        }
         if (env.LOGO_PATH) document.getElementById("logo-path-input").value = env.LOGO_PATH;
         if (env.LOGO_WIDTH) {
           document.getElementById("logo-width-slider").value = env.LOGO_WIDTH;
@@ -746,7 +763,8 @@
         },
         config: {
           target_page_url: document.getElementById("page-url-input").value.trim(),
-          copyright_wait_seconds: parseInt(document.getElementById("copyright-wait-input").value)
+          copyright_wait_seconds: parseInt(document.getElementById("copyright-wait-input").value),
+          flow_project_id: document.getElementById("flow-project-id-input") ? document.getElementById("flow-project-id-input").value.trim() : ""
         }
       };
 
@@ -854,6 +872,12 @@
       }
     }
 
+    function clearFlowProjectId() {
+      const input = document.getElementById("flow-project-id-input");
+      if (input) input.value = "";
+      alert("Flow Project ID cleared! Next generation will automatically create and save a new project.");
+    }
+
     // Start AI Video Generation
     async function startAiGeneration(action) {
       const prompt = document.getElementById("ai-prompt-input").value.trim();
@@ -861,6 +885,7 @@
       const caption = document.getElementById("caption-input").value.trim() || prompt;
       const pageUrl = document.getElementById("page-url-input").value.trim();
       const closeDelay = parseInt(document.getElementById("close-delay-input").value) || 30;
+      const flowProjectId = document.getElementById("flow-project-id-input") ? document.getElementById("flow-project-id-input").value.trim() : "";
 
       if (!prompt) {
         alert("Please enter a video prompt description first!");
@@ -879,7 +904,8 @@
             caption: caption,
             page_url: pageUrl,
             action: action,
-            close_delay: closeDelay
+            close_delay: closeDelay,
+            flow_project_id: flowProjectId
           })
         });
         const data = await res.json();

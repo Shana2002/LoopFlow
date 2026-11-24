@@ -564,11 +564,19 @@ class AppRequestHandler(SimpleHTTPRequestHandler):
                 self.send_json({"error": "Prompt cannot be empty"}, status=400)
                 return
 
-            if page_url:
-                cfg = load_config()
-                if cfg.get("target_page_url") != page_url:
-                    cfg["target_page_url"] = page_url
-                    save_config(cfg)
+            flow_project_id = body.get("flow_project_id")
+            cfg = load_config()
+            cfg_changed = False
+            if flow_project_id is not None and cfg.get("flow_project_id") != flow_project_id.strip():
+                cfg["flow_project_id"] = flow_project_id.strip()
+                cfg_changed = True
+
+            if page_url and cfg.get("target_page_url") != page_url:
+                cfg["target_page_url"] = page_url
+                cfg_changed = True
+
+            if cfg_changed:
+                save_config(cfg)
 
             t = threading.Thread(
                 target=ai_background_worker,
