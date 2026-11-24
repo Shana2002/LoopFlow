@@ -44,14 +44,27 @@ start_chrome_debug.bat
 
 > **Tip**: If you run `run_uploader.bat` without starting Chrome first, the tool will offer to launch Chrome automatically for you!
 
-### Step 3: Upload a Video
+### Step 3: Run Automation
 
-You have 3 easy ways to run the upload:
+You have 4 easy ways to run the upload:
 
-#### Method A: Drag & Drop (Easiest)
+#### Method A: Modern Web UI Dashboard (Recommended)
+Double-click **`run_ui.bat`** or run:
+```bash
+python app.py
+```
+This opens the modern interactive dashboard at `http://localhost:5000` with:
+- Drag-and-drop video drop zone & native Windows file picker
+- Live in-browser video preview player
+- Visual Watermark & Logo controls (live sync to `.env`)
+- 1-click **Render 1080p60 & Upload to Facebook** or **Render Only**
+- Real-time animated progress bar & streaming terminal logs
+- Gallery of exported videos with quick playback
+
+#### Method B: Drag & Drop (Fast CLI)
 Simply **drag and drop** your video file (.mp4, .mov, etc.) directly onto **`run_uploader.bat`**.
 
-#### Method B: Interactive Menu
+#### Method C: Interactive Menu
 Double-click **`run_uploader.bat`** or run:
 ```bash
 python fb_uploader.py
@@ -61,7 +74,7 @@ It will guide you with prompts:
 2. Caption / description
 3. Facebook Page URL (optional)
 
-#### Method C: Command-Line / Terminal
+#### Method D: Command-Line / Terminal
 Run with direct arguments:
 ```bash
 python fb_uploader.py --video "C:\Videos\demo.mp4" --caption "Check out our latest update! #viral" --page "https://www.facebook.com/myawesomepage"

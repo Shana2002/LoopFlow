@@ -232,16 +232,20 @@ def find_visible_button(page, selectors_list):
     return None
 
 
-def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool, timeout_sec: int, copyright_wait: int = 30):
+def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool, timeout_sec: int, copyright_wait: int = 30, progress_callback=None):
     """
     Orchestrates the entire video upload and publishing flow.
     Supports modal dialogs, Page wizards, and full-page /post/create composers.
     """
     # 1. Attach the video
+    if progress_callback:
+        progress_callback(5, f"Attaching {video_path.name}...")
     find_and_attach_video(page, video_path)
 
     # 2. Wait for composer to appear
     print("[*] Waiting for Create Post / Reel composer...", flush=True)
+    if progress_callback:
+        progress_callback(15, "Waiting for composer dialog...")
     time.sleep(2)
     dismiss_blocking_overlays(page)
 
@@ -343,6 +347,14 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
             line_str = line.strip()
             if "%" in line_str and any(char.isdigit() for char in line_str):
                 print(f"[*] Upload progress: {line_str}  ", end="\r", flush=True)
+                if progress_callback:
+                    try:
+                        digits = "".join(c for c in line_str if c.isdigit())
+                        if digits:
+                            pct = min(100, int(digits))
+                            progress_callback(20 + int(pct * 0.45), f"Uploading to Facebook: {pct}%")
+                    except Exception:
+                        pass
                 break
 
         # Check for active Next button
@@ -352,6 +364,8 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
         if next_btn:
             step_count += 1
             print(f"\n[*] Advancing to step {step_count + 1} (Clicking 'Next')...", flush=True)
+            if progress_callback:
+                progress_callback(68 + step_count * 3, f"Advancing to step {step_count + 1}...")
             dismiss_blocking_overlays(page)
             next_btn.click(force=True)
             time.sleep(3)
@@ -373,6 +387,8 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
         if pub_btn:
             time.sleep(2)
             print("\n[+] Video processing complete! Ready for copyright check.", flush=True)
+            if progress_callback:
+                progress_callback(78, "Video ready. Starting copyright check...")
             break
 
     # 5. Copyright Check & Processing Wait Countdown
@@ -383,12 +399,17 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
             is_safe = page.locator("text='safe to publish', text='Your reel is safe'").count() > 0
             safe_msg = " [Facebook: Safe to publish!]" if is_safe else ""
             print(f"[*] Copyright & audio check wait: {remaining:2d}s remaining{safe_msg}...", end="\r", flush=True)
+            if progress_callback:
+                progress_val = 78 + int(((copyright_wait - remaining) / copyright_wait) * 18)
+                progress_callback(progress_val, f"Copyright check: {remaining}s remaining{safe_msg}")
             time.sleep(1)
         print(f"\n[+] Copyright check wait completed ({copyright_wait}s elapsed).", flush=True)
 
     # 6. Publish or Draft mode
     if auto_publish:
         print("[*] Submitting post (Clicking Post/Publish)...", flush=True)
+        if progress_callback:
+            progress_callback(96, "Submitting post to Facebook...")
         dismiss_blocking_overlays(page)
         pub_btn = find_visible_button(page, pub_selectors)
         if pub_btn:
@@ -424,8 +445,12 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
 
             if dialog_dismissed:
                 print("[+] Success! Video post published and composer closed successfully.", flush=True)
+                if progress_callback:
+                    progress_callback(100, "Published successfully!")
             else:
                 print("[+] Post submitted. Check Chrome to confirm completion.", flush=True)
+                if progress_callback:
+                    progress_callback(100, "Post submitted!")
         else:
             print("[!] Post button not found. Please review and click Post manually in Chrome.", flush=True)
     else:

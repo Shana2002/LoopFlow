@@ -12,6 +12,7 @@ backups/
 
 # Exported and source video files
 exports/
+uploads/
 *.mp4
 *.mov
 *.avi

@@ -90,7 +90,7 @@ def parse_time_seconds(time_str: str) -> float:
     return 0.0
 
 
-def process_video(input_path_str: str, output_path_str: str = None) -> Path:
+def process_video(input_path_str: str, output_path_str: str = None, progress_callback=None) -> Path:
     """
     Exports input video to 1080p 60 FPS with logo and watermark overlays based on .env configuration.
     """
@@ -231,8 +231,18 @@ def process_video(input_path_str: str, output_path_str: str = None) -> Path:
             if total_duration > 0:
                 percent = min(100.0, (current_time / total_duration) * 100)
                 print(f"[*] Encoding progress: {percent:5.1f}% [{match.group(1)} / {total_duration:.1f}s]  ", end="\r", flush=True)
+                if progress_callback:
+                    try:
+                        progress_callback(percent, f"Encoding 1080p60: {percent:.1f}%")
+                    except Exception:
+                        pass
             else:
                 print(f"[*] Encoding progress: {match.group(1)}  ", end="\r", flush=True)
+                if progress_callback:
+                    try:
+                        progress_callback(50.0, f"Encoding: {match.group(1)}")
+                    except Exception:
+                        pass
 
     process.wait()
 
