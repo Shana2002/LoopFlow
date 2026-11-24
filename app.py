@@ -144,12 +144,15 @@ def background_job_worker(video_path_str: str, caption: str, page_url: str, acti
                 context = browser.contexts[0] if browser.contexts else browser.new_context()
                 page = context.pages[0] if context.pages else context.new_page()
 
-                # Navigate if needed
-                if target_url and not page.url.startswith(target_url.rstrip("/")):
-                    add_log(f"Navigating to {target_url}...", "info")
-                    page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
-                else:
-                    add_log(f"Using active page: {page.url}", "info")
+                # Navigate if needed or if on a sub-tab (e.g. sk=reels_tab)
+                if target_url:
+                    clean_current = page.url.split("&sk=")[0].split("?sk=")[0]
+                    clean_target = target_url.split("&sk=")[0].split("?sk=")[0]
+                    if "&sk=" in page.url or clean_current.rstrip("/") != clean_target.rstrip("/"):
+                        add_log(f"Navigating to {target_url}...", "info")
+                        page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
+                    else:
+                        add_log(f"Using active page: {page.url}", "info")
 
                 ensure_facebook_logged_in(page)
                 handle_page_switch_prompt(page)

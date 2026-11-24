@@ -157,71 +157,104 @@ def handle_page_switch_prompt(page):
         pass
 
 
-def find_and_attach_video(page, video_path: Path) -> bool:
+def open_create_post_dialog(page, video_path: Path):
     """
-    Finds a file input that explicitly accepts VIDEO files.
-    NEVER attaches to photo-only inputs (which trigger the 10 MB photo size error).
+    Opens the official Facebook 'Create post' modal dialog and attaches the video.
+    Guarantees that all interactions target ONLY the new post composer, NEVER comments.
     """
     dismiss_blocking_overlays(page)
 
-    # 1. First check if a video-accepting input already exists in the DOM
-    video_inputs = page.locator("input[type='file'][accept*='video']")
-    if video_inputs.count() > 0:
-        print(f"[*] Found {video_inputs.count()} video-capable file input(s). Attaching video...")
-        video_inputs.first.set_input_files(str(video_path))
-        print(f"[+] Video file '{video_path.name}' attached successfully.")
-        return True
+    # 1. Close any notifications or stray flyouts that might steal clicks
+    page.keyboard.press("Escape")
+    time.sleep(0.4)
 
-    # 2. If not found, click Photo/video or Reel or What's on your mind to create the input
-    print("[*] Video input not yet visible. Triggering composer buttons...")
-    triggers = [
-        "div[role='main'] div[role='button'][aria-label='Photo/video']",
-        "div[role='main'] div[role='button']:has-text('Photo/video')",
-        "div[role='main'] div[role='button']:has-text('Reel')",
-        "div[role='main'] div[role='button']:has-text(\"What's on your mind\")",
-        "div[aria-label*=\"What's on your mind\"]",
-        "div[role='button']:has-text('Create post')"
-    ]
+    dialog_selector = "div[role='dialog'][aria-label='Create post'], div[role='dialog']:has-text('Create post')"
+    dialog = page.locator(dialog_selector).first
 
-    for sel in triggers:
+    # 2. Check if Create post dialog is ALREADY open
+    if not dialog.is_visible():
+        # Method A: Set video directly on non-comment file input in the main feed composer.
+        # This is Facebook's native instant-open trigger for photo/video upload.
+        attached_via_main = False
+        main_inputs = page.locator("div[role='main'] input[type='file'][accept*='video']").all()
+        for inp in main_inputs:
+            try:
+                is_comment = inp.evaluate("el => !!el.closest('[aria-label*=\"comment\" i], [class*=\"comment\" i], form')")
+                if not is_comment:
+                    print("[*] Attaching video to main composer input (triggers Create Post dialog)...", flush=True)
+                    inp.set_input_files(str(video_path))
+                    attached_via_main = True
+                    time.sleep(3)
+                    break
+            except Exception:
+                continue
+
+        # Method B: If not opened yet, click composer trigger button in main feed
+        if not page.locator(dialog_selector).first.is_visible():
+            triggers = [
+                "div[role='main'] div[aria-label='Photo/video']",
+                "div[role='main'] div[role='button']:has-text('Photo/video')",
+                "div[role='main'] div[role='button']:has-text(\"What's on your mind\")",
+                "div[role='main'] div[role='button']:has-text('Create a post')",
+                "div[aria-label*=\"What's on your mind\" i][role='button']"
+            ]
+            for sel in triggers:
+                try:
+                    btn = page.locator(sel).first
+                    if btn.is_visible(timeout=1500):
+                        print(f"[*] Triggering new post composer: {sel}", flush=True)
+                        btn.click(force=True)
+                        time.sleep(2)
+                        break
+                except Exception:
+                    continue
+
+        # Wait for Create post dialog to appear
+        dialog = page.locator(dialog_selector).first
         try:
-            btn = page.locator(sel).first
-            if btn.is_visible(timeout=1500):
-                print(f"[*] Clicking: {sel}")
-                btn.click(force=True)
-                time.sleep(2)
-                break
+            dialog.wait_for(state="visible", timeout=15000)
+            print("[+] Facebook 'Create post' modal dialog confirmed open.", flush=True)
         except Exception:
-            continue
+            # Fallback: check any visible modal dialog that has 'Create post' or 'What's on your mind'
+            dialogs = page.locator("div[role='dialog']").all()
+            for d in dialogs:
+                aria = (d.get_attribute("aria-label") or "").lower()
+                if aria not in ["notifications", "messages", "chat"] and d.is_visible():
+                    txt = d.inner_text().lower()
+                    if "create post" in txt or "what's on your mind" in txt:
+                        dialog = d
+                        print("[+] Found modal composer dialog via content matching.", flush=True)
+                        break
 
-    # 3. Check again for video input
-    video_inputs = page.locator("input[type='file'][accept*='video']")
-    if video_inputs.count() > 0:
-        print(f"[*] Video input appeared. Attaching video...")
-        video_inputs.first.set_input_files(str(video_path))
-        print(f"[+] Video file '{video_path.name}' attached successfully.")
-        return True
+    if not dialog.is_visible():
+        raise RuntimeError("Could not open the Facebook 'Create post' dialog. Please ensure you are viewing a Facebook Page or Feed.")
 
-    # 4. If a dialog is open, check inside the dialog for any Add photos/videos button
-    dialog = page.locator("div[role='dialog']").first
-    if dialog.is_visible(timeout=2000):
-        media_btn = dialog.locator("div[aria-label*='Photo/video' i], div[aria-label*='Add photos/videos' i]").first
-        if media_btn.is_visible(timeout=2000):
-            media_btn.click(force=True)
-            time.sleep(1.5)
-            video_inputs = page.locator("input[type='file'][accept*='video']")
-            if video_inputs.count() > 0:
-                video_inputs.first.set_input_files(str(video_path))
-                print(f"[+] Video file attached via media button.")
-                return True
+    # 3. Ensure the video file is attached inside the dialog
+    has_attachment = (
+        dialog.locator("[aria-label*='Photo/video' i], [aria-label*='added' i], [aria-label*='Remove' i]").count() > 0
+        or dialog.locator("text='Edit all'").count() > 0
+    )
 
-    raise RuntimeError("Could not find a video-accepting file input on the page. Please ensure you are on a Facebook feed or Page.")
+    if not has_attachment:
+        print("[*] Attaching video file inside Create post dialog...", flush=True)
+        dialog_input = dialog.locator("input[type='file'][accept*='video'], input[type='file']").first
+        if not dialog_input.is_visible():
+            media_btn = dialog.locator("div[aria-label*='Photo/video' i], div[aria-label*='Add to your post' i]").first
+            if media_btn.is_visible():
+                media_btn.click(force=True)
+                time.sleep(1)
+        dialog_input = dialog.locator("input[type='file'][accept*='video'], input[type='file']").first
+        dialog_input.set_input_files(str(video_path))
+        print(f"[+] Video '{video_path.name}' attached to new post dialog.", flush=True)
+        time.sleep(3)
+
+    return dialog
 
 
-def find_visible_button(page, selectors_list):
-    """Finds the first actually visible and non-disabled button matching any of the selectors."""
+def find_visible_button(root, selectors_list):
+    """Finds the first actually visible and non-disabled button matching any of the selectors within root."""
     for sel in selectors_list:
-        loc = page.locator(sel)
+        loc = root.locator(sel)
         try:
             count = loc.count()
             for i in range(count):
@@ -236,91 +269,48 @@ def find_visible_button(page, selectors_list):
 def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool, timeout_sec: int, copyright_wait: int = 30, progress_callback=None):
     """
     Orchestrates the entire video upload and publishing flow.
-    Supports modal dialogs, Page wizards, and full-page /post/create composers.
+    Strictly scopes all actions inside the Create Post dialog, NEVER touching comment boxes.
     """
-    # 1. Attach the video
     if progress_callback:
-        progress_callback(5, f"Attaching {video_path.name}...")
-    find_and_attach_video(page, video_path)
+        progress_callback(8, f"Opening post composer for {video_path.name}...")
 
-    # 2. Wait for composer to appear
-    print("[*] Waiting for Create Post / Reel composer...", flush=True)
-    if progress_callback:
-        progress_callback(15, "Waiting for composer dialog...")
-    time.sleep(2)
-    dismiss_blocking_overlays(page)
+    # 1. Open Create post dialog and attach video
+    create_dialog = open_create_post_dialog(page, video_path)
 
-    container = page
-    for _ in range(30):
-        dismiss_blocking_overlays(page)
-
-        # Check for full-page composer (/post/create or text 'Describe your reel' / 'Uploaded media')
-        if "post/create" in page.url or page.locator("text='Describe your reel', text='Uploaded media', text='Create reel'").count() > 0:
-            print("[+] Detected full-page Facebook composer (/post/create).", flush=True)
-            container = page
-            break
-
-        # Check for visible modal dialog
-        dialogs = page.locator("div[role='dialog']")
-        found_dialog = False
-        for i in range(dialogs.count()):
-            d = dialogs.nth(i)
-            aria = (d.get_attribute("aria-label") or "").lower()
-            if aria in ["notifications", "messages", "chat"]:
-                continue
-            if d.is_visible():
-                txt = d.inner_text().lower()
-                if any(k in txt for k in ["create", "post", "reel", "what's on your mind", "uploaded media", "describe"]):
-                    print("[+] Detected modal Post/Reel dialog.", flush=True)
-                    container = d
-                    found_dialog = True
-                    break
-        if found_dialog:
-            break
-
-        if page.locator("div[aria-label='Post'], div[role='button']:has-text('Post'), button:has-text('Post')").first.is_visible():
-            print("[+] Detected active composer on page.", flush=True)
-            container = page
-            break
-
-        time.sleep(1)
-
-    # 3. Enter caption if available
+    # 2. Enter caption strictly inside create_dialog
     caption_entered = False
     if caption:
-        time.sleep(1.5)
+        time.sleep(1)
         dismiss_blocking_overlays(page)
         tb_selectors = [
-            "div[aria-label*='Describe your reel' i]",
             "div[aria-label*='What\\'s on your mind' i]",
+            "div[contenteditable='true'][role='textbox']",
             "div[role='textbox']",
-            "div[contenteditable='true']",
             "textarea"
         ]
         for sel in tb_selectors:
             try:
-                textbox = container.locator(sel).first
+                textbox = create_dialog.locator(sel).first
                 if textbox.is_visible(timeout=2000):
-                    print(f"[*] Entering caption: {caption[:40]}...", flush=True)
+                    print(f"[*] Entering caption in Create post dialog: {caption[:40]}...", flush=True)
                     textbox.click(force=True)
                     page.wait_for_timeout(300)
                     page.keyboard.insert_text(caption)
                     caption_entered = True
-                    print("[+] Caption entered.", flush=True)
+                    print("[+] Caption entered into new post composer.", flush=True)
                     break
             except Exception:
                 continue
 
-    # 4. Monitor upload progress and step through Next buttons
-    print("[*] Monitoring video upload and processing...", flush=True)
+    # 3. Monitor upload progress and step through Next buttons strictly inside create_dialog
+    print("[*] Monitoring video upload and processing in composer dialog...", flush=True)
     start_time = time.time()
     step_count = 0
 
     next_selectors = [
-        "div[role='dialog']:not([aria-label='Notifications']) div[role='button']:has-text('Next')",
+        "div[aria-label='Next'][role='button']",
         "div[role='button']:has-text('Next')",
-        "button:has-text('Next')",
-        "div[aria-label='Next'][role='button']"
+        "button:has-text('Next')"
     ]
 
     pub_selectors = [
@@ -328,10 +318,6 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
         "div[aria-label='Publish'][role='button']",
         "button[aria-label='Post']",
         "button[aria-label='Publish']",
-        "div[role='dialog'] div[role='button']:text-is('Post')",
-        "div[role='dialog'] div[role='button']:text-is('Publish')",
-        "div[role='dialog'] button:text-is('Post')",
-        "div[role='dialog'] button:text-is('Publish')",
         "div[role='button']:text-is('Post')",
         "div[role='button']:text-is('Publish')",
         "button:text-is('Post')",
@@ -342,8 +328,8 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
         time.sleep(2)
         dismiss_blocking_overlays(page)
 
-        # Check for progress percentage in page/dialog
-        d_text = container.inner_text()
+        # Check for progress percentage in dialog
+        d_text = create_dialog.inner_text()
         for line in d_text.split("\n"):
             line_str = line.strip()
             if "%" in line_str and any(char.isdigit() for char in line_str):
@@ -358,33 +344,30 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
                         pass
                 break
 
-        # Check for active Next button
-        next_btn = find_visible_button(page, next_selectors)
-
-        # If a Next button is active, advance to next step
+        # Check for active Next button inside create_dialog
+        next_btn = find_visible_button(create_dialog, next_selectors)
         if next_btn:
             step_count += 1
-            print(f"\n[*] Advancing to step {step_count + 1} (Clicking 'Next')...", flush=True)
+            print(f"\n[*] Advancing to step {step_count + 1} (Clicking 'Next' in dialog)...", flush=True)
             if progress_callback:
                 progress_callback(68 + step_count * 3, f"Advancing to step {step_count + 1}...")
             dismiss_blocking_overlays(page)
             next_btn.click(force=True)
             time.sleep(3)
 
-            # Check if there is a caption box on this step (e.g. 'Describe your reel...')
+            # Check if there is another caption box on this step
             if caption and not caption_entered:
                 time.sleep(1)
-                reel_tb = page.locator("div[aria-label*='Describe your reel' i], div[role='textbox'], textarea").first
-                if reel_tb.is_visible(timeout=3000):
-                    print(f"[*] Entering caption in settings step...", flush=True)
-                    reel_tb.click(force=True)
+                tb2 = create_dialog.locator("div[aria-label*='Describe' i], div[role='textbox'], textarea").first
+                if tb2.is_visible(timeout=2000):
+                    print("[*] Entering caption in settings step...", flush=True)
+                    tb2.click(force=True)
                     page.keyboard.insert_text(caption)
                     caption_entered = True
-                    print("[+] Caption entered.", flush=True)
             continue
 
-        # Check for Post/Publish button (only when no Next button is present)
-        pub_btn = find_visible_button(page, pub_selectors)
+        # Check for Post/Publish button inside create_dialog (when no Next button is present)
+        pub_btn = find_visible_button(create_dialog, pub_selectors)
         if pub_btn:
             time.sleep(2)
             print("\n[+] Video processing complete! Ready for copyright check.", flush=True)
@@ -392,12 +375,15 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
                 progress_callback(78, "Video ready. Starting copyright check...")
             break
 
-    # 5. Copyright Check & Processing Wait Countdown
+    # 4. Copyright Check & Processing Wait Countdown
     if copyright_wait > 0:
         print(f"\n[*] Waiting {copyright_wait} seconds for Facebook copyright checks to complete...", flush=True)
         for remaining in range(copyright_wait, 0, -1):
             dismiss_blocking_overlays(page)
-            is_safe = page.locator("text='safe to publish', text='Your reel is safe'").count() > 0
+            is_safe = (
+                create_dialog.locator("text='safe to publish'").count() > 0
+                or create_dialog.locator("text='Your reel is safe'").count() > 0
+            )
             safe_msg = " [Facebook: Safe to publish!]" if is_safe else ""
             print(f"[*] Copyright & audio check wait: {remaining:2d}s remaining{safe_msg}...", end="\r", flush=True)
             if progress_callback:
@@ -406,22 +392,14 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
             time.sleep(1)
         print(f"\n[+] Copyright check wait completed ({copyright_wait}s elapsed).", flush=True)
 
-    # 6. Publish or Draft mode
+    # 5. Publish or Draft mode
     if auto_publish:
-        print("[*] Submitting post (Clicking Post/Publish)...", flush=True)
+        print("[*] Submitting post (Clicking Post/Publish in Create post dialog)...", flush=True)
         if progress_callback:
-            progress_callback(96, "Submitting post to Facebook...")
+            progress_callback(96, "Submitting new post to Facebook...")
         dismiss_blocking_overlays(page)
-        pub_btn = find_visible_button(page, pub_selectors)
+        pub_btn = find_visible_button(create_dialog, pub_selectors)
         if pub_btn:
-            # Ensure any dark mode floating toast is removed right before click
-            page.evaluate("""() => {
-                document.querySelectorAll('div.__fb-dark-mode, div[data-visualcompletion=\"ignore\"]').forEach(el => {
-                    if (el.innerText && el.innerText.toLowerCase().includes('dark mode')) {
-                        el.remove();
-                    }
-                });
-            }""")
             try:
                 pub_btn.click(force=True, timeout=5000)
             except Exception:
@@ -430,22 +408,16 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
             print("[+] Clicked Post/Publish!", flush=True)
             print("[*] Finalizing upload and publishing...", flush=True)
 
-            # Wait for dialog to dismiss or post completion confirmation
+            # Wait for create_dialog to dismiss, confirming post was submitted
             dialog_dismissed = False
-            for _ in range(30):
+            for _ in range(35):
                 time.sleep(1)
-                visible_dialogs = [
-                    page.locator("div[role='dialog']").nth(i)
-                    for i in range(page.locator("div[role='dialog']").count())
-                    if page.locator("div[role='dialog']").nth(i).is_visible()
-                    and (page.locator("div[role='dialog']").nth(i).get_attribute("aria-label") or "").lower() not in ["notifications", "messages"]
-                ]
-                if not visible_dialogs:
+                if not create_dialog.is_visible():
                     dialog_dismissed = True
                     break
 
             if dialog_dismissed:
-                print("[+] Success! Video post published and composer closed successfully.", flush=True)
+                print("[+] Success! New Facebook post published and composer dialog closed.", flush=True)
                 if progress_callback:
                     progress_callback(100, "Published successfully!")
             else:
@@ -453,9 +425,9 @@ def handle_post_upload(page, video_path: Path, caption: str, auto_publish: bool,
                 if progress_callback:
                     progress_callback(100, "Post submitted!")
         else:
-            print("[!] Post button not found. Please review and click Post manually in Chrome.", flush=True)
+            print("[!] Post button not found in dialog. Please review in Chrome.", flush=True)
     else:
-        print("\n[*] Draft mode: Video is uploaded and ready in Chrome. Review and click 'Post' when you want.", flush=True)
+        print("\n[*] Draft mode: Video is uploaded and ready in Create post dialog. Review and click 'Post' when you want.", flush=True)
 
 
 def run_uploader():
@@ -562,12 +534,15 @@ def run_uploader():
             )
             page = context.pages[0] if context.pages else context.new_page()
 
-        # Navigate if specific target URL was provided and differs from current page
-        if target_url and not page.url.startswith(target_url.rstrip("/")):
-            print(f"[*] Navigating to {target_url}...")
-            page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
-        else:
-            print(f"[*] Using current active Chrome page: {page.url}")
+        # Navigate if specific target URL was provided, or if on a sub-tab (e.g. sk=reels_tab)
+        if target_url:
+            clean_current = page.url.split("&sk=")[0].split("?sk=")[0]
+            clean_target = target_url.split("&sk=")[0].split("?sk=")[0]
+            if "&sk=" in page.url or clean_current.rstrip("/") != clean_target.rstrip("/"):
+                print(f"[*] Navigating to {target_url}...")
+                page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
+            else:
+                print(f"[*] Using current active Chrome page: {page.url}")
 
         ensure_facebook_logged_in(page)
         handle_page_switch_prompt(page)
