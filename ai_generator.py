@@ -287,16 +287,18 @@ class GoogleFlowGenerator:
             print("[*] Waiting for Omni 1.2 Flash video generation to complete...", flush=True)
             start_gen_time = time.time()
             output_video_path = None
+            had_progress_text = False
 
             while time.time() - start_gen_time < timeout_sec:
                 elapsed = int(time.time() - start_gen_time)
 
-                # Check if progress spinner / text is visible
+                # Check if progress percentage is visible
                 progress_text = ""
                 try:
                     pct_el = flow_page.locator("text=/%/").first
                     if pct_el.count() > 0 and pct_el.is_visible():
                         progress_text = pct_el.inner_text().strip()
+                        had_progress_text = True
                 except Exception:
                     pass
 
@@ -307,15 +309,25 @@ class GoogleFlowGenerator:
                     sim_pct = min(92, 38 + int(elapsed * 0.6))
                     progress_callback(sim_pct, f"Google Omni 1.2 generating video... {elapsed}s{pct_display}")
 
-                # Check for active spinners or generating state
-                is_generating = flow_page.locator(
-                    "mat-spinner, flow-spinner, flow-progress-bar, [class*='spinner'], [class*='loading'], [class*='progress'], [role='progressbar'], [aria-label*='generating' i]"
-                ).count() > 0
+                # Check if still actively generating (active percentage text or active spinner)
+                # Note: DO NOT use [class*='progress'] which matches video scrubber timeline on completed cards
+                has_active_pct = flow_page.locator("text=/%/").count() > 0 and bool(progress_text)
+                has_active_spinner = flow_page.locator("mat-spinner, flow-spinner, [aria-label*='generating' i]").count() > 0
+                is_actively_generating = has_active_pct or has_active_spinner
 
-                # Check if new completed card appeared (or rendered after minimum duration)
+                # Check if new completed card appeared or completed rendering
                 current_cards = flow_page.locator("button[flowhotbarbutton][aria-label='More options']").all()
                 has_new_card = len(current_cards) > existing_cards_count
-                has_completed = (has_new_card or elapsed > 25) and not is_generating and len(current_cards) > 0
+
+                has_completed = (
+                    not is_actively_generating
+                    and len(current_cards) > 0
+                    and (
+                        (has_new_card and elapsed > 15)
+                        or (had_progress_text and elapsed > 25)
+                        or (elapsed > 60 and (has_new_card or had_progress_text))
+                    )
+                )
 
                 if has_completed:
                     time.sleep(2)
