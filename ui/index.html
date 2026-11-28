@@ -1,548 +1,1810 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LoopFlow - Autonomous AI Video & Social Studio</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0f7ff',
-              100: '#e0effe',
-              500: '#0084ff', // Facebook Blue
-              600: '#0070df',
-              700: '#005bb8',
-            },
-            dark: {
-              900: '#0b0f19',
-              800: '#111827',
-              750: '#161f33',
-              700: '#1f293d',
-              600: '#374151'
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <!-- Lucide Icons -->
+  <title>LoopFlow — Reel Index & Social Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b0f19; }
-    ::-webkit-scrollbar-thumb { background: #27354f; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3b4e70; }
-    .glass { background: rgba(22, 31, 51, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    .glass-card { background: #131b2e; border: 1px solid #1e293b; }
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.8; }
-      50% { transform: scale(1.15); opacity: 0.4; }
-      100% { transform: scale(0.95); opacity: 0.8; }
+    :root {
+      --bg-paper: #F4EFE6;
+      --bg-rail: #EAE3D5;
+      --bg-rail-deep: #E1D8C6;
+      --bg-sheet: #FFFDF9;
+      --bg-inset: #FAF7F2;
+      --bg-plate: #141210;
+      --bg-plate-well: #1D1A17;
+
+      --ink: #1C1917;
+      --ink-secondary: #44403C;
+      --ink-muted: #57534E;
+      --ink-on-dark: #F4EFE6;
+      --ink-on-dark-muted: #A8A29E;
+
+      --border: #C9BFA9;
+      --border-subtle: #DFD7C8;
+      --border-strong: #1C1917;
+
+      --accent: #D97706;
+      --accent-hover: #B45309;
+      --accent-tint: #FEF3C7;
+      --accent-ink: #92400E;
+
+      --ok: #15803D;
+      --ok-tint: #DCFCE7;
+      --err: #B91C1C;
+      --err-tint: #FEE2E2;
+      --info: #1D4ED8;
+      --info-tint: #DBEAFE;
+
+      --font-sans: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --radius-sm: 4px;
+      --radius-md: 6px;
     }
-    .pulse-dot { animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: #D97706;
+      color: #FFFDF9;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-rail);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B8AE99;
+      border-radius: 4px;
+      border: 2px solid var(--bg-rail);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8C826E;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-rail-deep);
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--ink);
+      border: 2px solid var(--bg-sheet);
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.25);
+      transition: background 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: var(--accent);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--ink);
+      border: 2px solid var(--bg-sheet);
+      cursor: pointer;
+    }
+
+    /* Header */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--bg-sheet);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Stamped Status Tokens */
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 3px;
+      background: var(--bg-sheet);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .stamp--muted {
+      border-color: var(--border);
+      color: var(--ink-muted);
+      background: var(--bg-inset);
+    }
+
+    .stamp--ok {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: var(--ok-tint);
+    }
+
+    .stamp--amber {
+      border-color: var(--accent-hover);
+      color: var(--accent-ink);
+      background: var(--accent-tint);
+    }
+
+    .stamp--info {
+      border-color: var(--info);
+      color: var(--info);
+      background: var(--info-tint);
+    }
+
+    .stamp--err {
+      border-color: var(--err);
+      color: var(--err);
+      background: var(--err-tint);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .status-dot--ok {
+      background: var(--ok);
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.22);
+    }
+
+    .status-dot--warn {
+      background: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-sheet);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-inset);
+      border-color: var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn--sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn--primary {
+      background: #F59E0B;
+      border-color: #B45309;
+      color: #1C1917;
+    }
+
+    .btn--primary:hover:not(:disabled) {
+      background: #D97706;
+      border-color: #92400E;
+      color: #1C1917;
+    }
+
+    .btn--ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-sheet);
+    }
+
+    .btn--ink:hover:not(:disabled) {
+      background: #292524;
+      border-color: #292524;
+    }
+
+    .btn--ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--bg-rail-deep);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    /* Pipeline Ledger Strip */
+    .pipeline-strip {
+      background: var(--bg-sheet);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pipeline-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      transition: border-color 180ms var(--ease-out), background 180ms var(--ease-out);
+    }
+
+    .pipeline-step.is-active {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+
+    .pipeline-step.is-done {
+      border-color: var(--ok);
+      background: #F0FDF4;
+    }
+
+    .pipeline-step.is-error {
+      border-color: var(--err);
+      background: #FEF2F2;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .step-label span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .progress-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .progress-status-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .job-msg {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .job-submsg {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: none;
+    }
+
+    @media (min-width: 1100px) {
+      .job-submsg {
+        display: inline;
+      }
+    }
+
+    .progress-track {
+      width: 220px;
+      height: 7px;
+      background: var(--bg-rail);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 220ms var(--ease-out), background 180ms var(--ease-out);
+    }
+
+    .progress-fill.is-done {
+      background: var(--ok);
+    }
+
+    .progress-fill.is-error {
+      background: var(--err);
+    }
+
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      min-height: 0;
+    }
+
+    .main-pane {
+      padding: 14px 20px 18px;
+      border-right: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .editor-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Sheet / Compartment */
+    .sheet {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Segmented Tabs */
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border: none;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+
+    .seg-btn.is-active {
+      background: var(--ink);
+      color: var(--bg-sheet);
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+      caret-color: var(--accent);
+      transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out);
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+      background: var(--bg-sheet);
+    }
+
+    .input:focus:not(:focus-visible),
+    .textarea:focus:not(:focus-visible),
+    .select:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: #57534E;
+    }
+
+    .textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* Pills & Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .chip:hover {
+      border-color: var(--ink);
+      background: var(--bg-sheet);
+      color: var(--ink);
+    }
+
+    .preset-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-paper);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+    }
+
+    .drop-zone:hover, .drop-zone.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+
+    .drop-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-sheet);
+      color: var(--accent-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Bordered 9:16 Proof Plate (Signature Move) */
+    .proof-plate {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-plate);
+      color: var(--ink-on-dark);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .proof-stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .plate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plate-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-on-dark);
+    }
+
+    .plate-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid #44403C;
+      background: var(--bg-plate-well);
+      color: var(--ink-on-dark-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .plate-toggle.is-on {
+      border-color: var(--accent);
+      color: #FCD34D;
+    }
+
+    .proof-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 540px;
+      background: #0A0908;
+      border: 1px solid #35302B;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .proof-logo-fallback {
+      position: absolute;
+      right: 9px;
+      bottom: 12px;
+      border: 1px dashed #F59E0B;
+      background: rgba(245, 158, 11, 0.2);
+      color: #FCD34D;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+      border-radius: 2px;
+    }
+
+    .proof-stage.is-landscape {
+      aspect-ratio: 16 / 9;
+      max-height: 240px;
+    }
+
+    .proof-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      background: #000;
+    }
+
+    .proof-stage.has-video video {
+      display: block;
+    }
+
+    .proof-empty {
+      padding: 28px 18px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      align-self: flex-start;
+      gap: 6px;
+      color: var(--ink-on-dark-muted);
+      width: 100%;
+    }
+
+    .proof-stage.has-video .proof-empty {
+      display: none;
+    }
+
+    /* Live Watermark Proof Overlay */
+    .proof-overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 150ms var(--ease-out);
+    }
+
+    .proof-overlay-layer.is-hidden {
+      opacity: 0;
+    }
+
+    .proof-logo-img {
+      position: absolute;
+      right: 9px;
+      bottom: 12px;
+      width: 44px;
+      height: auto;
+      object-fit: contain;
+      opacity: 0.9;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+    }
+
+    .proof-wm-text {
+      position: absolute;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.45);
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 600;
+      font-size: 11px;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .plate-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-on-dark-muted);
+      border-top: 1px solid #2D2925;
+      padding-top: 8px;
+    }
+
+    .plate-filename {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-on-dark);
+    }
+
+    /* Right Inspector Rail */
+    .inspector {
+      background: var(--bg-rail);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-rail-deep);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .itab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .itab:last-child {
+      border-right: none;
+    }
+
+    .itab:hover {
+      color: var(--ink);
+      background: rgba(255, 253, 249, 0.45);
+    }
+
+    .itab.is-active {
+      background: var(--bg-sheet);
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .itab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .inspector-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .inspector-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-pane.is-hidden {
+      display: none;
+    }
+
+    .spec-group {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spec-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .spec-group-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+    }
+
+    .logo-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      object-fit: contain;
+      background: #1C1917;
+      padding: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Terminal Logs */
+    .log-well {
+      background: var(--bg-plate);
+      color: var(--ink-on-dark);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      height: 460px;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+    .log-line {
+      padding: 2px 0;
+      word-break: break-word;
+    }
+
+    .log-time {
+      color: var(--ink-on-dark-muted);
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .log-tag {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-right: 7px;
+    }
+
+    .log-tag--ok { background: #14532D; color: #BBF7D0; }
+    .log-tag--err { background: #7F1D1D; color: #FECACA; }
+    .log-tag--warn { background: #78350F; color: #FDE68A; }
+
+    /* Exports List */
+    .exports-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .export-row {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    .export-row:hover {
+      border-color: var(--ink);
+    }
+
+    .export-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .export-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .export-meta {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Non-Blocking Toast Tray */
+    .toast-tray {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--ink);
+      color: var(--bg-sheet);
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      box-shadow: 0 8px 20px rgba(28, 25, 23, 0.22);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      animation: toast-in 180ms var(--ease-out);
+    }
+
+    .toast--ok {
+      border-color: var(--ok);
+      background: #14532D;
+    }
+
+    .toast--err {
+      border-color: var(--err);
+      background: #7F1D1D;
+    }
+
+    .toast--amber {
+      border-color: var(--accent);
+      background: #451A03;
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.75;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .toast-close:hover {
+      opacity: 1;
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1240px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 360px;
+      }
+      .main-pane {
+        grid-template-columns: 1fr;
+      }
+      .proof-plate {
+        position: static;
+      }
+      .proof-stage {
+        max-height: 380px;
+        max-width: 240px;
+        margin: 0 auto;
+      }
+      .proof-stage.is-landscape {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .main-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .pipeline-steps {
+        grid-template-columns: 1fr;
+      }
+      .progress-bar-row {
+        flex-wrap: wrap;
+      }
+      .progress-track {
+        width: 100%;
+        order: 3;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .studio-header, .pipeline-strip, .main-pane, .inspector-body {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .studio-header {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        gap: 6px;
+      }
+      .header-actions {
+        gap: 6px;
+      }
+      .pipeline-strip {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        gap: 6px;
+      }
+      .pipeline-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .pipeline-step {
+        padding: 6px 8px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .step-label {
+        font-size: 12px;
+        gap: 4px;
+      }
+      .step-detail {
+        display: none;
+      }
+      .pipeline-step .stamp {
+        font-size: 11px;
+        padding: 2px 5px;
+      }
+      .main-pane {
+        padding-top: 10px;
+        padding-bottom: 18px;
+        gap: 14px;
+      }
+      .sheet {
+        padding: 12px;
+        gap: 9px;
+      }
+      .sheet-head {
+        padding-bottom: 6px;
+        gap: 6px;
+      }
+      #ai-generator-panel {
+        gap: 9px !important;
+      }
+      #ai-prompt-input {
+        min-height: 54px;
+        height: 54px;
+        padding: 7px 9px;
+      }
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+      #btn-generate-and-post {
+        order: -1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
-<body class="bg-dark-900 text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-white">
+<body>
 
-  <!-- Navigation Bar -->
-  <header class="sticky top-0 z-40 w-full glass border-b border-slate-800/80 px-6 py-3.5">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
-          <i data-lucide="infinity" class="w-5 h-5 text-white"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-bold tracking-tight text-white">LoopFlow</h1>
-            <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20">1080p 60FPS</span>
-            <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">Google Flow & Muse</span>
-          </div>
-          <p class="text-xs text-slate-400">Autonomous AI Video Generation, 1080p60 Enhancement & Social Auto-Publishing</p>
+  <!-- Studio Header -->
+  <header class="studio-header">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <i data-lucide="infinity" style="width:19px;height:19px;"></i>
+      </div>
+      <div>
+        <div class="brand-title-row">
+          <h1 class="brand-name">LoopFlow</h1>
+          <span class="stamp stamp--muted">Reel Index · 1080p60</span>
         </div>
       </div>
+    </div>
 
-      <!-- Header Status & Actions -->
-      <div class="flex items-center gap-3">
-        <!-- Chrome Status Pill -->
-        <div id="chrome-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-dark-800 border border-slate-700/80 text-xs">
-          <span id="chrome-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-          <span id="chrome-status-text" class="text-slate-300 font-medium">Checking Chrome...</span>
-        </div>
-
-        <!-- Launch Chrome Button -->
-        <button id="btn-launch-chrome" onclick="launchChrome()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-750 hover:bg-dark-700 border border-slate-700 text-xs text-slate-200 transition font-medium">
-          <i data-lucide="chrome" class="w-4 h-4 text-blue-400"></i>
-          <span>Launch Chrome</span>
-        </button>
-
-        <!-- Open Exports Folder -->
-        <button onclick="openFolder('exports')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-750 hover:bg-dark-700 border border-slate-700 text-xs text-slate-200 transition font-medium" title="Open Exports Folder in Windows Explorer">
-          <i data-lucide="folder-open" class="w-4 h-4 text-amber-400"></i>
-          <span>Exports</span>
-        </button>
+    <div class="header-actions">
+      <div id="chrome-status-badge" class="stamp stamp--muted" role="status" aria-live="polite">
+        <span id="chrome-status-dot" class="status-dot"></span>
+        <span id="chrome-status-text">Checking Chrome...</span>
       </div>
+      <button type="button" id="btn-launch-chrome" onclick="launchChrome()" class="btn btn--sm">
+        <i data-lucide="chrome" style="width:14px;height:14px;"></i>
+        <span>Launch Chrome</span>
+      </button>
+      <button type="button" onclick="openFolder('exports')" class="btn btn--sm" title="Open Exports Folder in Explorer">
+        <i data-lucide="folder-open" style="width:14px;height:14px;"></i>
+        <span>Exports Folder</span>
+      </button>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
-
-    <!-- Active Job Notification & Progress Bar -->
-    <section id="job-progress-panel" class="glass-card rounded-2xl p-5 border border-slate-800 shadow-xl relative overflow-hidden transition-all duration-300">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
-        <div class="flex items-center gap-3">
-          <div id="job-stage-icon" class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-brand-400">
-            <i data-lucide="activity" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span id="job-stage-badge" class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300">Idle</span>
-              <h3 id="job-message" class="text-sm font-medium text-slate-200">System Ready. Select or generate a video to begin.</h3>
-            </div>
-            <p id="job-submessage" class="text-xs text-slate-400 mt-0.5">Automated 1080p 60fps rendering, watermark overlay & Facebook publishing.</p>
-          </div>
+  <!-- 3-Stage Pipeline Strip -->
+  <section id="job-progress-panel" class="pipeline-strip" aria-label="Pipeline status">
+    <div class="pipeline-steps">
+      <div id="step-card-source" class="pipeline-step">
+        <div class="step-label">
+          <span class="step-num">01</span>
+          <span>Source<span class="step-detail"> · AI / Local</span></span>
         </div>
-
-        <div class="flex items-center gap-4">
-          <span id="job-percent" class="text-2xl font-bold tracking-tight text-white">0%</span>
+        <span id="step-stamp-source" class="stamp stamp--muted">READY</span>
+      </div>
+      <div id="step-card-render" class="pipeline-step">
+        <div class="step-label">
+          <span class="step-num">02</span>
+          <span>Render<span class="step-detail"> · 1080p60 Watermark</span></span>
         </div>
+        <span id="step-stamp-render" class="stamp stamp--muted">IDLE</span>
       </div>
-
-      <!-- Animated Progress Bar -->
-      <div class="w-full bg-slate-800/80 rounded-full h-2.5 overflow-hidden p-0.5">
-        <div id="job-progress-bar" class="bg-gradient-to-r from-brand-600 via-indigo-500 to-emerald-400 h-1.5 rounded-full transition-all duration-300 w-0"></div>
+      <div id="step-card-publish" class="pipeline-step">
+        <div class="step-label">
+          <span class="step-num">03</span>
+          <span>Publish<span class="step-detail"> · Chrome CDP</span></span>
+        </div>
+        <span id="step-stamp-publish" class="stamp stamp--muted">STANDBY</span>
       </div>
-    </section>
-
-    <!-- Source Mode Tabs (AI Video Generation vs Local File) -->
-    <div class="flex items-center gap-2 p-1 bg-dark-800/90 rounded-xl border border-slate-800 max-w-md">
-      <button id="tab-btn-ai" onclick="switchMode('ai')" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md">
-        <i data-lucide="sparkles" class="w-4 h-4"></i>
-        <span>AI Video Generator</span>
-      </button>
-      <button id="tab-btn-local" onclick="switchMode('local')" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
-        <i data-lucide="film" class="w-4 h-4"></i>
-        <span>Upload Local File</span>
-      </button>
     </div>
 
-    <!-- Grid Layout: Left (Input & Content), Right (Watermark & Settings) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="progress-bar-row">
+      <div class="progress-status-text">
+        <span id="job-stage-badge" class="stamp stamp--muted">IDLE</span>
+        <p id="job-message" class="job-msg">System Ready. Select or generate a video to begin.</p>
+        <span id="job-submessage" class="job-submsg">· 1080p 60fps FFmpeg render, watermark overlay &amp; Facebook Reels upload</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="job-progressbar-aria">
+        <div id="job-progress-bar" class="progress-fill"></div>
+      </div>
+      <span id="job-percent" class="progress-pct">0%</span>
+    </div>
+  </section>
 
-      <!-- Left Column: Source Video / AI Generator & Post Details (7 Cols) -->
-      <div class="lg:col-span-7 space-y-6">
+  <!-- Studio Workspace -->
+  <main class="workspace">
+    <!-- Primary Left Stage: Source/Post + Live 9:16 Proof Plate -->
+    <div class="main-pane">
+      <div class="editor-stack">
 
-        <!-- MODE 1: AI Video Studio Card -->
-        <div id="ai-generator-panel" class="glass-card rounded-2xl p-5 border border-purple-500/30 space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
-              <h2 class="text-sm font-semibold uppercase tracking-wider text-purple-200">AI Video Generator</h2>
-            </div>
-            <!-- Provider Selector -->
-            <div class="flex items-center gap-1.5 p-1 rounded-lg bg-dark-900 border border-slate-800 text-xs">
-              <button id="provider-google" onclick="setAiProvider('google_flow')" class="px-2.5 py-1 rounded-md font-medium text-white bg-purple-600 transition">Google Flow</button>
-              <button id="provider-muse" onclick="setAiProvider('muse')" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">Muse AI</button>
+        <!-- Source Card (AI Video Generator / Upload Local File) -->
+        <section class="sheet" aria-label="Video source">
+          <div class="sheet-head">
+            <h2 class="sheet-title">
+              <i data-lucide="clapperboard" style="width:15px;height:15px;color:var(--accent-hover);"></i>
+              <span>Source Input</span>
+            </h2>
+            <div class="seg-group" role="tablist" aria-label="Video source mode">
+              <button type="button" id="tab-btn-ai" role="tab" aria-selected="true" onclick="switchMode('ai')" class="seg-btn is-active">
+                <i data-lucide="sparkles" style="width:13px;height:13px;"></i>
+                <span>AI Video Generator</span>
+              </button>
+              <button type="button" id="tab-btn-local" role="tab" aria-selected="false" onclick="switchMode('local')" class="seg-btn">
+                <i data-lucide="film" style="width:13px;height:13px;"></i>
+                <span>Upload Local File</span>
+              </button>
             </div>
           </div>
 
-          <!-- Prompt Box -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-medium text-slate-400">Video Prompt Description:</label>
-              <span id="prompt-char-count" class="text-[11px] text-purple-400 font-mono">0 chars</span>
+          <!-- AI Video Generator Panel -->
+          <div id="ai-generator-panel" style="display:flex;flex-direction:column;gap:9px;">
+            <div class="field-label-row">
+              <span class="field-label">Generator Provider</span>
+              <div class="seg-group" role="group" aria-label="AI Provider">
+                <button type="button" id="provider-google" onclick="setAiProvider('google_flow')" class="seg-btn is-active">Google Flow</button>
+                <button type="button" id="provider-muse" onclick="setAiProvider('muse')" class="seg-btn">Muse AI</button>
+              </div>
             </div>
-            <textarea id="ai-prompt-input" rows="3" oninput="updatePromptCount()" placeholder="Describe the scene you want to generate (e.g. A humorous vertical video of an office worker having a funny argument with a coffee machine, cinematic, photorealistic 9:16)..." class="w-full bg-dark-900 border border-slate-700/80 rounded-xl p-3 text-xs text-slate-200 focus:border-purple-500 focus:outline-none transition leading-relaxed"></textarea>
-          </div>
 
-          <!-- Inspiration Prompts -->
-          <div class="space-y-1.5">
-            <label class="text-[11px] font-medium text-slate-500">Quick Prompt Inspiration (Click to use):</label>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setPrompt('A funny comedy sketch of office employees trying to sneak pizza during a serious zoom meeting, cinematic, 9:16 vertical')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">🍕 Sneaking Pizza Meeting</button>
-              <button type="button" onclick="setPrompt('Humorous drama of an office worker dealing with an overly loud printer, expressive comedy acting, photorealistic')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">🖨️ Loud Printer Mishap</button>
-              <button type="button" onclick="setPrompt('Cinematic funny scene of an IT guy fixing a computer by turning it off and on again, triumphant superhero pose')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">💻 IT Superhero Restart</button>
+            <div class="field">
+              <div class="field-label-row">
+                <label for="ai-prompt-input" class="field-label">Video Prompt Description</label>
+                <span id="prompt-char-count" class="field-meta mono">0 chars</span>
+              </div>
+              <textarea id="ai-prompt-input" rows="2" oninput="updatePromptCount()" placeholder="Describe the scene (e.g. A humorous vertical video of an office worker arguing with a coffee machine, cinematic, 9:16)..." class="textarea"></textarea>
             </div>
-          </div>
 
-          <!-- Format / Aspect Ratio & Settings Summary -->
-          <div class="space-y-2 pt-1">
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <label class="text-xs font-medium text-slate-400">Aspect Ratio:</label>
-                <select id="ai-aspect-ratio" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none">
-                  <option value="9:16" selected>9:16 Vertical (Facebook Reels)</option>
-                  <option value="16:9">16:9 Landscape (Standard Video)</option>
+            <div class="field">
+              <span class="field-label">Quick Prompt Inspiration</span>
+              <div class="chip-row">
+                <button type="button" onclick="setPrompt('A funny comedy sketch of office employees trying to sneak pizza during a serious zoom meeting, cinematic, 9:16 vertical')" class="chip">
+                  <i data-lucide="utensils" style="width:12px;height:12px;"></i>
+                  <span>Sneaking Pizza Meeting</span>
+                </button>
+                <button type="button" onclick="setPrompt('Humorous drama of an office worker dealing with an overly loud printer, expressive comedy acting, photorealistic')" class="chip">
+                  <i data-lucide="printer" style="width:12px;height:12px;"></i>
+                  <span>Loud Printer Mishap</span>
+                </button>
+                <button type="button" onclick="setPrompt('Cinematic funny scene of an IT guy fixing a computer by turning it off and on again, triumphant superhero pose')" class="chip">
+                  <i data-lucide="cpu" style="width:12px;height:12px;"></i>
+                  <span>IT Superhero Restart</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="ai-aspect-ratio" class="field-label">Aspect Ratio</label>
+                <select id="ai-aspect-ratio" onchange="syncProofAspect()" class="select">
+                  <option value="9:16" selected>9:16 Vertical (Reels)</option>
+                  <option value="16:9">16:9 Landscape</option>
                 </select>
               </div>
-
-              <div class="space-y-1">
-                <label class="text-xs font-medium text-slate-400">Target Platform:</label>
-                <div class="px-3 py-2 rounded-lg bg-dark-900 border border-slate-700/80 text-xs text-slate-300 flex items-center justify-between">
-                  <span id="ai-target-label">flow.google.com</span>
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+              <div class="field">
+                <span class="field-label">Target Portal</span>
+                <div class="input" style="display:flex;align-items:center;justify-content:space-between;">
+                  <span id="ai-target-label" class="mono" style="font-size:12.5px;">flow.google.com</span>
+                  <span class="status-dot status-dot--ok" aria-hidden="true"></span>
                 </div>
               </div>
             </div>
 
-            <!-- Google Flow Project ID selector & state -->
-            <div id="flow-project-container" class="space-y-1 pt-1">
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>Google Flow Project ID:</span>
-                <button type="button" onclick="clearFlowProjectId()" class="text-purple-400 hover:text-purple-300 transition text-[10px] flex items-center gap-1">
-                  <i data-lucide="plus-circle" class="w-3 h-3"></i> Create New Project
+            <div id="flow-project-container" class="field">
+              <div class="field-label-row">
+                <label for="flow-project-id-input" class="field-label">Google Flow Project ID</label>
+                <button type="button" onclick="clearFlowProjectId()" class="btn btn--ghost btn--sm" style="padding:2px 6px;font-size:12px;">
+                  <i data-lucide="plus-circle" style="width:12px;height:12px;"></i>
+                  <span>Create New Project</span>
                 </button>
               </div>
-              <div class="flex gap-2">
-                <input type="text" id="flow-project-id-input" placeholder="e.g. 50e2cd14-8014-43fa-bb63-9df5a5b1a87a (Auto-saved)" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono focus:border-purple-500 focus:outline-none transition">
-                <button type="button" onclick="clearFlowProjectId()" class="px-2.5 py-1 bg-dark-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-[11px] text-slate-300" title="Clear to create new project">Reset</button>
+              <div class="input-row">
+                <input type="text" id="flow-project-id-input" placeholder="e.g. 50e2cd14-8014-43fa-bb63-9df5a5b1a87a (Auto-saved)" class="input mono" style="font-size:12px;">
+                <button type="button" onclick="clearFlowProjectId()" class="btn btn--sm" title="Clear to create new project">Reset</button>
               </div>
             </div>
 
-            <!-- Auto-configured parameters badge -->
-            <div id="ai-flow-config-badge" class="px-3 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-between text-[11px] text-purple-300">
-              <span class="flex items-center gap-1.5">
-                <i data-lucide="sliders" class="w-3.5 h-3.5 text-purple-400"></i>
-                <span>Preset: <strong>Omni 1.2 Flash</strong> • <strong>Ingredients</strong> • <strong>720p</strong> • <strong>10s</strong> • <strong>1 output</strong></span>
-              </span>
-              <span class="px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-200 text-[10px] font-mono">30 credits</span>
+            <div id="ai-flow-config-badge" class="preset-banner">
+              <span>Preset: <strong>Omni 1.2 Flash</strong> · <strong>Ingredients</strong> · <strong>720p</strong> · <strong>10s</strong> · <strong>1 output</strong></span>
+              <span class="stamp stamp--amber">30 credits</span>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="btn-generate-ai" onclick="startAiGeneration('generate_only')" class="btn">
+                <i data-lucide="sparkles" style="width:15px;height:15px;color:var(--accent-hover);"></i>
+                <span id="btn-generate-text">Generate with Google Flow</span>
+              </button>
+              <button type="button" id="btn-generate-and-post" onclick="startAiGeneration('generate_and_upload')" class="btn btn--primary">
+                <i data-lucide="rocket" style="width:15px;height:15px;"></i>
+                <span>1-Click Generate &amp; Post to FB</span>
+              </button>
             </div>
           </div>
 
-          <!-- AI Action Buttons -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <button id="btn-generate-ai" onclick="startAiGeneration('generate_only')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs shadow-lg shadow-purple-500/25 transition">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span id="btn-generate-text">Generate with Google Flow</span>
+          <!-- Local Video Panel -->
+          <div id="local-video-panel" class="is-hidden" style="display:flex;flex-direction:column;gap:12px;">
+            <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop or click to upload local video">
+              <div class="drop-icon">
+                <i data-lucide="upload-cloud" style="width:20px;height:20px;"></i>
+              </div>
+              <div>
+                <strong style="font-size:13.5px;display:block;">Drag &amp; drop a video here, or click to upload</strong>
+                <span class="field-meta">Supports MP4, MOV, MKV, WebM, AVI · Auto-converts to 1080p 60fps</span>
+              </div>
+              <input type="file" id="file-input" accept="video/*" class="is-hidden" onchange="handleHtmlFileInput(event)">
+            </div>
+
+            <div class="field">
+              <label for="video-path-input" class="field-label">Selected Local Video Path</label>
+              <div class="input-row">
+                <input type="text" id="video-path-input" placeholder="e.g. C:\Users\Hansaka\Downloads\video.mp4" class="input mono" style="font-size:12px;">
+                <button type="button" onclick="browseVideoFile()" class="btn btn--sm">
+                  <i data-lucide="file-search" style="width:13px;height:13px;"></i>
+                  <span>Browse</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Facebook Post Details & Render/Upload Card -->
+        <section class="sheet" aria-label="Facebook publishing details">
+          <div class="sheet-head">
+            <h2 class="sheet-title">
+              <i data-lucide="send" style="width:15px;height:15px;color:var(--ok);"></i>
+              <span>Facebook Post &amp; Render</span>
+            </h2>
+            <span class="field-meta">Auto-navigates to Page on upload</span>
+          </div>
+
+          <div class="field">
+            <label for="page-url-input" class="field-label">Facebook Page URL</label>
+            <input type="text" id="page-url-input" value="https://www.facebook.com/profile.php?id=61596665110405" class="input mono" style="font-size:12.5px;">
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="caption-input" class="field-label">Post Caption / Description</label>
+              <span id="caption-counter" class="field-meta mono">0 characters</span>
+            </div>
+            <textarea id="caption-input" rows="2" placeholder="Enter post caption or description..." oninput="updateCaptionCount()" class="textarea"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Quick Tags</span>
+            <div class="chip-row">
+              <button type="button" onclick="addTag('#humor')" class="chip">#humor</button>
+              <button type="button" onclick="addTag('#worklife')" class="chip">#worklife</button>
+              <button type="button" onclick="addTag('#reels')" class="chip">#reels</button>
+              <button type="button" onclick="addTag('#funny')" class="chip">#funny</button>
+              <button type="button" onclick="addTag('#comedy')" class="chip">#comedy</button>
+              <button type="button" onclick="addTag('#officejokes')" class="chip">#officejokes</button>
+              <button type="button" onclick="addTag('#trending')" class="chip">#trending</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-export-upload" onclick="startJob('export_and_upload')" class="btn btn--ink">
+              <i data-lucide="rocket" style="width:15px;height:15px;"></i>
+              <span>Render 1080p60 &amp; Upload to FB</span>
             </button>
-            <button id="btn-generate-and-post" onclick="startAiGeneration('generate_and_upload')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs shadow-lg shadow-brand-500/25 transition">
-              <i data-lucide="rocket" class="w-4 h-4"></i>
-              <span>1-Click Generate & Post to FB</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- MODE 2: Local Video Source Card (Toggleable) -->
-        <div id="local-video-panel" class="hidden glass-card rounded-2xl p-5 border border-slate-800 space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i data-lucide="film" class="w-4 h-4 text-brand-400"></i>
-              <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Local Source Video</h2>
-            </div>
-            <button onclick="browseVideoFile()" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-medium transition shadow-sm">
-              <i data-lucide="file-search" class="w-3.5 h-3.5"></i>
-              <span>Browse Video</span>
-            </button>
-          </div>
-
-          <!-- Drag & Drop Zone -->
-          <div id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-brand-500 rounded-xl p-6 text-center cursor-pointer transition-colors bg-dark-800/50 flex flex-col items-center justify-center gap-3">
-            <div class="w-12 h-12 rounded-full bg-brand-500/10 text-brand-400 flex items-center justify-center">
-              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-slate-200">Drag & drop your video here, or click to browse</p>
-              <p class="text-xs text-slate-400 mt-1">Supports MP4, MOV, MKV, WebM, AVI (Any resolution, auto-converts to 1080p 60fps)</p>
-            </div>
-            <input type="file" id="file-input" accept="video/*" class="hidden" onchange="handleHtmlFileInput(event)">
-          </div>
-
-          <!-- Video File Path Display -->
-          <div class="space-y-1.5">
-            <label class="text-xs font-medium text-slate-400">Selected Video File Path:</label>
-            <div class="flex gap-2">
-              <input type="text" id="video-path-input" placeholder="e.g. C:\Users\Hansaka\Downloads\video.mp4" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-200 font-mono focus:border-brand-500 focus:outline-none transition">
-              <button onclick="browseVideoFile()" class="px-3 py-2 bg-dark-750 hover:bg-dark-700 border border-slate-700 rounded-lg text-xs text-slate-300 font-medium">Browse</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Video Preview Player (Shared between Local & AI generated) -->
-        <div id="preview-container" class="hidden rounded-xl overflow-hidden bg-black border border-slate-800">
-          <div class="px-3 py-1.5 bg-dark-800 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
-            <span class="flex items-center gap-1.5">
-              <i data-lucide="play" class="w-3.5 h-3.5 text-brand-400"></i> Video Preview (Ready for 1080p60 Watermark & Post)
-            </span>
-            <span id="preview-size-badge" class="font-mono text-[11px] text-slate-400"></span>
-          </div>
-          <video id="video-player" controls class="w-full max-h-72 object-contain bg-black"></video>
-        </div>
-
-        <!-- Post Content Card -->
-        <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-4">
-          <div class="flex items-center gap-2">
-            <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i>
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Facebook Post Details</h2>
-          </div>
-
-          <!-- Target Facebook Page URL -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-medium text-slate-400">Facebook Page URL:</label>
-              <span class="text-[11px] text-brand-400">Auto-navigates on upload</span>
-            </div>
-            <input type="text" id="page-url-input" value="https://www.facebook.com/profile.php?id=61596665110405" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-200 focus:border-brand-500 focus:outline-none transition">
-          </div>
-
-          <!-- Caption Textarea -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-medium text-slate-400">Post Caption / Description:</label>
-              <span id="caption-counter" class="text-[11px] text-slate-500">0 characters</span>
-            </div>
-            <textarea id="caption-input" rows="3" placeholder="Enter post caption or description..." oninput="updateCaptionCount()" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg p-3 text-xs text-slate-200 focus:border-brand-500 focus:outline-none transition leading-relaxed"></textarea>
-          </div>
-
-          <!-- Quick Hashtag Pills -->
-          <div class="space-y-1.5">
-            <label class="text-[11px] font-medium text-slate-500">Quick Tags (click to append):</label>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="addTag('#humor')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">#humor</button>
-              <button type="button" onclick="addTag('#worklife')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">#worklife</button>
-              <button type="button" onclick="addTag('#reels')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">#reels</button>
-              <button type="button" onclick="addTag('#funny')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">#funny</button>
-              <button type="button" onclick="addTag('#comedy')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">#comedy</button>
-              <button type="button" onclick="addTag('#officejokes')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">#officejokes</button>
-              <button type="button" onclick="addTag('#trending')" class="px-2 py-1 rounded-md bg-dark-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-750 transition">#trending</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Manual Action Control Buttons (For selected/previewed video) -->
-        <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button id="btn-export-upload" onclick="startJob('export_and_upload')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-blue-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 transition-all transform active:scale-[0.99]">
-              <i data-lucide="rocket" class="w-4 h-4"></i>
-              <span>Render 1080p60 & Upload to FB</span>
-            </button>
-            <button id="btn-export-only" onclick="startJob('export_only')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-dark-750 hover:bg-dark-700 border border-slate-700 text-slate-200 font-semibold text-sm transition active:scale-[0.99]">
-              <i data-lucide="film" class="w-4 h-4 text-indigo-400"></i>
+            <button type="button" id="btn-export-only" onclick="startJob('export_only')" class="btn">
+              <i data-lucide="film" style="width:15px;height:15px;"></i>
               <span>Render 1080p60 Only</span>
             </button>
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
-            <span class="flex items-center gap-1">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Includes 30s copyright verification
+          <div class="field-label-row" style="padding-top:2px;">
+            <span class="field-meta" style="display:inline-flex;align-items:center;gap:5px;">
+              <i data-lucide="shield-check" style="width:13px;height:13px;color:var(--ok);"></i>
+              <span id="summary-wait-text">30s copyright check before publish</span>
             </span>
-            <span class="flex items-center gap-1">
-              <i data-lucide="power" class="w-3.5 h-3.5 text-slate-400"></i> Auto-closes Chrome after 30s
+            <span class="field-meta" style="display:inline-flex;align-items:center;gap:5px;">
+              <i data-lucide="power" style="width:13px;height:13px;"></i>
+              <span id="summary-close-text">Auto-closes Chrome after 30s</span>
             </span>
           </div>
-        </div>
+        </section>
 
       </div>
 
-      <!-- Right Column: Watermark & Rendering Studio Config (5 Cols) -->
-      <div class="lg:col-span-5 space-y-6">
-
-        <!-- Watermark & Video Studio Settings Card -->
-        <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i data-lucide="sliders" class="w-4 h-4 text-purple-400"></i>
-              <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Watermark & Specs</h2>
-            </div>
-            <button onclick="saveSettings()" class="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium rounded-lg transition">
-              Save Settings
-            </button>
-          </div>
-
-          <!-- Export Preset Badge -->
-          <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-400"></i>
-              <div>
-                <p class="font-semibold text-purple-200">1080p @ 60 FPS Target</p>
-                <p class="text-[11px] text-purple-300/80">Hardware NVENC or Libx264 Ultra HQ</p>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-mono">60.00 fps</span>
-          </div>
-
-          <!-- Logo Overlay Configuration -->
-          <div class="space-y-3 pt-1">
-            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="image" class="w-3.5 h-3.5 text-brand-400"></i> Logo Watermark (Bottom-Right)
-            </h3>
-
-            <!-- Logo Preview & Selector -->
-            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-dark-900 border border-slate-850">
-              <img id="logo-preview-img" src="/assets/logo.png" onerror="this.src=''" class="w-12 h-12 rounded-lg object-contain bg-slate-800 p-1 border border-slate-700" alt="Logo">
-              <div class="flex-1 space-y-1">
-                <input type="text" id="logo-path-input" value="assets/logo.png" class="w-full bg-transparent border-none text-xs text-slate-200 focus:outline-none font-mono">
-                <p class="text-[10px] text-slate-500">Auto-pinned to bottom-right corner</p>
-              </div>
-              <button onclick="browseLogoFile()" class="px-2 py-1 bg-dark-750 hover:bg-dark-700 border border-slate-700 rounded text-[11px] text-slate-300">Browse</button>
-            </div>
-
-            <!-- Logo Width & Padding Controls -->
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <div class="flex justify-between text-[11px] text-slate-400">
-                  <span>Width:</span>
-                  <span id="logo-width-val" class="text-slate-200 font-mono">180px</span>
-                </div>
-                <input type="range" id="logo-width-slider" min="80" max="400" value="180" oninput="updateSliderVal('logo-width', this.value + 'px')" class="w-full accent-brand-500 cursor-pointer">
-              </div>
-
-              <div class="space-y-1">
-                <div class="flex justify-between text-[11px] text-slate-400">
-                  <span>Padding:</span>
-                  <span id="logo-pad-val" class="text-slate-200 font-mono">30px</span>
-                </div>
-                <input type="range" id="logo-pad-slider" min="5" max="100" value="30" oninput="updateSliderVal('logo-pad', this.value + 'px')" class="w-full accent-brand-500 cursor-pointer">
-              </div>
-            </div>
-
-            <!-- Logo Opacity -->
-            <div class="space-y-1">
-              <div class="flex justify-between text-[11px] text-slate-400">
-                <span>Logo Opacity:</span>
-                <span id="logo-opacity-val" class="text-slate-200 font-mono">90%</span>
-              </div>
-              <input type="range" id="logo-opacity-slider" min="10" max="100" value="90" oninput="updateSliderVal('logo-opacity', this.value + '%')" class="w-full accent-brand-500 cursor-pointer">
-            </div>
-          </div>
-
-          <!-- Text Watermark Configuration -->
-          <div class="space-y-3 pt-3 border-t border-slate-800">
-            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="type" class="w-3.5 h-3.5 text-indigo-400"></i> Text Watermark
-            </h3>
-
-            <div class="space-y-1.5">
-              <label class="text-xs font-medium text-slate-400">Watermark Text:</label>
-              <input type="text" id="watermark-text-input" value="Athal Hub" placeholder="Leave blank to disable" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-200 focus:border-brand-500 focus:outline-none transition">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1.5">
-                <label class="text-xs font-medium text-slate-400">Position:</label>
-                <select id="watermark-pos-select" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none">
-                  <option value="center" selected>Center</option>
-                  <option value="top_left">Top Left</option>
-                  <option value="top_right">Top Right</option>
-                  <option value="bottom_left">Bottom Left</option>
-                  <option value="bottom_right">Bottom Right</option>
-                </select>
-              </div>
-
-              <div class="space-y-1">
-                <div class="flex justify-between text-[11px] text-slate-400">
-                  <span>Font Size:</span>
-                  <span id="wm-fontsize-val" class="text-slate-200 font-mono">42px</span>
-                </div>
-                <input type="range" id="wm-fontsize-slider" min="20" max="90" value="42" oninput="updateSliderVal('wm-fontsize', this.value + 'px')" class="w-full accent-indigo-500 cursor-pointer">
-              </div>
-            </div>
-          </div>
-
-          <!-- Automation Delays -->
-          <div class="space-y-3 pt-3 border-t border-slate-800">
-            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i> Wait Times & Auto-Close
-            </h3>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <label class="text-[11px] font-medium text-slate-400">Copyright Wait:</label>
-                <div class="flex items-center gap-1.5">
-                  <input type="number" id="copyright-wait-input" value="30" min="5" max="180" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-slate-200 font-mono focus:outline-none">
-                  <span class="text-xs text-slate-500">sec</span>
-                </div>
-              </div>
-
-              <div class="space-y-1">
-                <label class="text-[11px] font-medium text-slate-400">Auto-Close Chrome:</label>
-                <div class="flex items-center gap-1.5">
-                  <input type="number" id="close-delay-input" value="30" min="0" max="300" class="w-full bg-dark-900 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-slate-200 font-mono focus:outline-none">
-                  <span class="text-xs text-slate-500">sec</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- Live Execution Logs & Recent Exports Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Terminal / Logs Output (8 Cols) -->
-      <div class="lg:col-span-8 glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i data-lucide="terminal" class="w-4 h-4 text-slate-400"></i>
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Live Execution Logs</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="clearLogs()" class="px-2 py-1 bg-dark-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs rounded transition flex items-center gap-1">
-              <i data-lucide="trash-2" class="w-3 h-3"></i> Clear
-            </button>
-            <button onclick="copyLogs()" class="px-2 py-1 bg-dark-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs rounded transition flex items-center gap-1">
-              <i data-lucide="copy" class="w-3 h-3"></i> Copy
-            </button>
-          </div>
-        </div>
-
-        <div id="logs-container" class="h-64 overflow-y-auto bg-dark-900 rounded-xl p-3 font-mono text-xs text-slate-300 space-y-1 border border-slate-850 select-text">
-          <div class="text-slate-500 italic">[Waiting for workflow execution...]</div>
-        </div>
-      </div>
-
-      <!-- Recent Exports (4 Cols) -->
-      <div class="lg:col-span-4 glass-card rounded-2xl p-5 border border-slate-800 space-y-3 flex flex-col">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i data-lucide="folder-check" class="w-4 h-4 text-amber-400"></i>
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Exported Videos</h2>
-          </div>
-          <button onclick="loadExports()" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-slate-200" title="Refresh list">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+      <!-- Bordered 9:16 Proof Plate -->
+      <aside id="preview-container" class="proof-plate" aria-label="Live video and watermark proof">
+        <div class="plate-head">
+          <span id="proof-aspect-label" class="plate-title">PROOF PLATE · 9:16</span>
+          <button type="button" id="btn-toggle-proof" onclick="toggleWatermarkProof()" class="plate-toggle is-on" title="Toggle live watermark overlay preview">
+            <i data-lucide="layers" style="width:12px;height:12px;"></i>
+            <span>Overlay On</span>
           </button>
         </div>
 
-        <div id="exports-list" class="flex-1 overflow-y-auto max-h-64 space-y-2 pr-1">
-          <div class="text-xs text-slate-500 italic">No exported videos yet.</div>
+        <div class="proof-stage-wrap">
+          <div id="proof-stage" class="proof-stage">
+            <video id="video-player" controls playsinline></video>
+            <div class="proof-empty">
+              <i data-lucide="clapperboard" style="width:26px;height:26px;color:var(--accent);"></i>
+              <strong style="font-size:13px;color:var(--ink-on-dark);">No clip loaded</strong>
+              <span style="font-size:12px;line-height:1.4;">Generate with AI, drop a local video, or load an item from Exports.</span>
+            </div>
+            <div id="proof-overlay-layer" class="proof-overlay-layer">
+              <img id="proof-logo-img" src="/assets/logo.png" alt="Watermark logo preview" class="proof-logo-img" onerror="handleLogoPreviewError()">
+              <div id="proof-logo-fallback" class="proof-logo-fallback">LOGO</div>
+              <span id="proof-wm-text" class="proof-wm-text">Athal Hub</span>
+            </div>
+          </div>
         </div>
-      </div>
 
+        <div class="plate-foot">
+          <span id="preview-size-badge" class="plate-filename mono">Waiting for source...</span>
+          <span class="mono" style="color:var(--accent);flex-shrink:0;">1080×1920</span>
+        </div>
+      </aside>
     </div>
 
+    <!-- Right Inspector Rail -->
+    <aside class="inspector" aria-label="Studio inspector">
+      <div class="inspector-tabs" role="tablist" aria-label="Inspector sections">
+        <button type="button" id="itab-specs" role="tab" aria-selected="true" onclick="switchInspectorTab('specs')" class="itab is-active">
+          <span>Specs</span>
+        </button>
+        <button type="button" id="itab-logs" role="tab" aria-selected="false" onclick="switchInspectorTab('logs')" class="itab">
+          <span>Logs</span>
+          <span id="logs-count-badge" class="itab-count">0</span>
+        </button>
+        <button type="button" id="itab-exports" role="tab" aria-selected="false" onclick="switchInspectorTab('exports')" class="itab">
+          <span>Exports</span>
+          <span id="exports-count-badge" class="itab-count">0</span>
+        </button>
+      </div>
+
+      <div class="inspector-body">
+        <!-- Tab 1: Specs (Watermark & Delays) -->
+        <div id="ipane-specs" class="inspector-pane">
+          <div class="spec-group">
+            <div class="spec-group-head">
+              <h3 class="spec-group-title">
+                <i data-lucide="image" style="width:14px;height:14px;color:var(--accent-hover);"></i>
+                <span>Logo Watermark</span>
+              </h3>
+              <span class="stamp stamp--muted">Bottom-Right</span>
+            </div>
+
+            <div class="logo-preview-row">
+              <img id="logo-preview-img" src="/assets/logo.png" onerror="this.style.display='none'" class="logo-thumb" alt="Current logo asset">
+              <div style="flex:1;min-width:0;">
+                <input type="text" id="logo-path-input" value="./assets/logo.png" oninput="updateLiveWatermarkProof()" class="input mono" style="font-size:12px;padding:6px 8px;">
+              </div>
+              <button type="button" onclick="browseLogoFile()" class="btn btn--sm">Browse</button>
+            </div>
+            <span id="logo-asset-note" class="field-meta is-hidden">External logo path: live image preview applies only to files inside ./assets/, but FFmpeg renders this file directly.</span>
+
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="logo-width-slider" class="field-label">Width</label>
+                  <span id="logo-width-val" class="field-meta mono">160px</span>
+                </div>
+                <input type="range" id="logo-width-slider" min="80" max="400" value="160" oninput="updateSliderVal('logo-width', this.value + 'px'); updateLiveWatermarkProof()">
+              </div>
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="logo-pad-slider" class="field-label">Padding</label>
+                  <span id="logo-pad-val" class="field-meta mono">35px</span>
+                </div>
+                <input type="range" id="logo-pad-slider" min="5" max="100" value="35" oninput="updateSliderVal('logo-pad', this.value + 'px'); updateLiveWatermarkProof()">
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label for="logo-opacity-slider" class="field-label">Logo Opacity</label>
+                <span id="logo-opacity-val" class="field-meta mono">90%</span>
+              </div>
+              <input type="range" id="logo-opacity-slider" min="10" max="100" value="90" oninput="updateSliderVal('logo-opacity', this.value + '%'); updateLiveWatermarkProof()">
+            </div>
+          </div>
+
+          <div class="spec-group">
+            <div class="spec-group-head">
+              <h3 class="spec-group-title">
+                <i data-lucide="type" style="width:14px;height:14px;color:var(--accent-hover);"></i>
+                <span>Text Watermark</span>
+              </h3>
+            </div>
+
+            <div class="field">
+              <label for="watermark-text-input" class="field-label">Watermark Text</label>
+              <input type="text" id="watermark-text-input" value="Athal Hub" placeholder="Leave blank to disable" oninput="updateLiveWatermarkProof()" class="input">
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="watermark-pos-select" class="field-label">Position</label>
+                <select id="watermark-pos-select" onchange="updateLiveWatermarkProof()" class="select">
+                  <option value="center">Center</option>
+                  <option value="top_left">Top Left</option>
+                  <option value="top_right" selected>Top Right</option>
+                  <option value="bottom_left">Bottom Left</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="wm-fontsize-slider" class="field-label">Font Size</label>
+                  <span id="wm-fontsize-val" class="field-meta mono">28px</span>
+                </div>
+                <input type="range" id="wm-fontsize-slider" min="20" max="90" value="28" oninput="updateSliderVal('wm-fontsize', this.value + 'px'); updateLiveWatermarkProof()">
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-group">
+            <div class="spec-group-head">
+              <h3 class="spec-group-title">
+                <i data-lucide="clock" style="width:14px;height:14px;color:var(--accent-hover);"></i>
+                <span>Wait Times &amp; Auto-Close</span>
+              </h3>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="copyright-wait-input" class="field-label">Copyright Wait (sec)</label>
+                <input type="number" id="copyright-wait-input" value="30" min="5" max="180" oninput="syncDelaySummary()" class="input mono">
+              </div>
+              <div class="field">
+                <label for="close-delay-input" class="field-label">Auto-Close Chrome (sec)</label>
+                <input type="number" id="close-delay-input" value="30" min="0" max="300" oninput="syncDelaySummary()" class="input mono">
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="saveSettings()" class="btn btn--ink" style="width:100%;">
+            <i data-lucide="save" style="width:15px;height:15px;"></i>
+            <span>Save Watermark &amp; Timing Settings</span>
+          </button>
+        </div>
+
+        <!-- Tab 2: Live Execution Logs -->
+        <div id="ipane-logs" class="inspector-pane is-hidden">
+          <div class="field-label-row">
+            <span class="field-label">Live Execution Terminal</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" onclick="clearLogs()" class="btn btn--sm">
+                <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+                <span>Clear</span>
+              </button>
+              <button type="button" onclick="copyLogs()" class="btn btn--sm">
+                <i data-lucide="copy" style="width:12px;height:12px;"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div id="logs-container" class="log-well" role="log" aria-live="polite">
+            <div style="color:var(--ink-on-dark-muted);font-style:italic;">[Waiting for workflow execution...]</div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Exported 1080p60 Videos -->
+        <div id="ipane-exports" class="inspector-pane is-hidden">
+          <div class="field-label-row">
+            <span class="field-label">Exported 1080p60 Videos</span>
+            <button type="button" onclick="loadExports()" class="btn btn--sm" title="Refresh exports list">
+              <i data-lucide="refresh-cw" style="width:12px;height:12px;"></i>
+              <span>Refresh</span>
+            </button>
+          </div>
+          <div id="exports-list" class="exports-stack">
+            <div class="field-meta" style="padding:12px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius-sm);">
+              No exported videos yet.
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
   </main>
 
+  <!-- Non-Blocking Notification Toast Tray -->
+  <div id="toast-tray" class="toast-tray" aria-live="polite" aria-atomic="true"></div>
+
   <script>
-    // State variables
     let isJobRunning = false;
     let pollInterval = null;
     let currentAiProvider = "google_flow";
+    let showWatermarkProof = true;
+    let userPinnedTab = false;
+    let lastStage = "idle";
+    let clearedLogCount = 0;
+    let lastServerLogCount = 0;
 
-    // Initialize Lucide icons
     document.addEventListener("DOMContentLoaded", () => {
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       fetchStatus();
       loadConfig();
       loadExports();
-
-      // Setup Polling every 1.5 seconds
-      pollInterval = setInterval(fetchStatus, 1500);
-
-      // Drag and drop setup
       setupDropZone();
+      updateLiveWatermarkProof();
+      syncDelaySummary();
+
+      pollInterval = setInterval(fetchStatus, 1500);
     });
 
-    // Switch between AI Video mode and Local file mode
+    function showToast(message, tone = "info", durationMs = 4200) {
+      const tray = document.getElementById("toast-tray");
+      const toast = document.createElement("div");
+      toast.className = `toast ${tone === "ok" ? "toast--ok" : tone === "err" ? "toast--err" : tone === "amber" ? "toast--amber" : ""}`;
+      toast.setAttribute("role", "status");
+
+      const span = document.createElement("span");
+      span.textContent = message;
+
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "toast-close";
+      close.setAttribute("aria-label", "Dismiss notification");
+      close.textContent = "×";
+      close.onclick = () => toast.remove();
+
+      toast.appendChild(span);
+      toast.appendChild(close);
+      tray.appendChild(toast);
+
+      if (durationMs > 0) {
+        setTimeout(() => {
+          if (toast.isConnected) toast.remove();
+        }, durationMs);
+      }
+    }
+
     function switchMode(mode) {
       const tabAi = document.getElementById("tab-btn-ai");
       const tabLocal = document.getElementById("tab-btn-local");
@@ -550,16 +1812,32 @@
       const panelLocal = document.getElementById("local-video-panel");
 
       if (mode === "ai") {
-        tabAi.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md";
-        tabLocal.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition";
-        panelAi.classList.remove("hidden");
-        panelLocal.classList.add("hidden");
+        tabAi.classList.add("is-active");
+        tabLocal.classList.remove("is-active");
+        tabAi.setAttribute("aria-selected", "true");
+        tabLocal.setAttribute("aria-selected", "false");
+        panelAi.classList.remove("is-hidden");
+        panelLocal.classList.add("is-hidden");
       } else {
-        tabLocal.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition bg-gradient-to-r from-brand-600 to-blue-600 text-white shadow-md";
-        tabAi.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition";
-        panelLocal.classList.remove("hidden");
-        panelAi.classList.add("hidden");
+        tabLocal.classList.add("is-active");
+        tabAi.classList.remove("is-active");
+        tabLocal.setAttribute("aria-selected", "true");
+        tabAi.setAttribute("aria-selected", "false");
+        panelLocal.classList.remove("is-hidden");
+        panelAi.classList.add("is-hidden");
       }
+    }
+
+    function switchInspectorTab(tab, fromUser = true) {
+      if (fromUser) userPinnedTab = true;
+      ["specs", "logs", "exports"].forEach(name => {
+        const btn = document.getElementById(`itab-${name}`);
+        const pane = document.getElementById(`ipane-${name}`);
+        const active = name === tab;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        pane.classList.toggle("is-hidden", !active);
+      });
     }
 
     function setAiProvider(provider) {
@@ -569,25 +1847,30 @@
       const targetLabel = document.getElementById("ai-target-label");
       const btnGenText = document.getElementById("btn-generate-text");
       const flowBadge = document.getElementById("ai-flow-config-badge");
+      const flowContainer = document.getElementById("flow-project-container");
 
       if (provider === "google_flow") {
-        btnG.className = "px-2.5 py-1 rounded-md font-medium text-white bg-purple-600 transition";
-        btnM.className = "px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition";
-        if (targetLabel) targetLabel.textContent = "flow.google.com";
-        if (btnGenText) btnGenText.textContent = "Generate with Google Flow";
-        if (flowBadge) flowBadge.style.display = "flex";
+        btnG.classList.add("is-active");
+        btnM.classList.remove("is-active");
+        targetLabel.textContent = "flow.google.com";
+        btnGenText.textContent = "Generate with Google Flow";
+        flowBadge.classList.remove("is-hidden");
+        flowContainer.classList.remove("is-hidden");
       } else {
-        btnM.className = "px-2.5 py-1 rounded-md font-medium text-white bg-purple-600 transition";
-        btnG.className = "px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition";
-        if (targetLabel) targetLabel.textContent = "muse.ai (Meta Muse)";
-        if (btnGenText) btnGenText.textContent = "Generate with Muse AI";
-        if (flowBadge) flowBadge.style.display = "none";
+        btnM.classList.add("is-active");
+        btnG.classList.remove("is-active");
+        targetLabel.textContent = "muse.ai (Meta Muse)";
+        btnGenText.textContent = "Generate with Muse AI";
+        flowBadge.classList.add("is-hidden");
+        flowContainer.classList.add("is-hidden");
       }
     }
 
     function setPrompt(text) {
-      document.getElementById("ai-prompt-input").value = text;
+      const input = document.getElementById("ai-prompt-input");
+      input.value = text;
       updatePromptCount();
+      input.focus();
     }
 
     function updatePromptCount() {
@@ -595,107 +1878,331 @@
       document.getElementById("prompt-char-count").textContent = `${len} chars`;
     }
 
-    // Fetch live status & logs from /api/status
+    function setWatermarkProofState(enabled) {
+      showWatermarkProof = !!enabled;
+      const btn = document.getElementById("btn-toggle-proof");
+      const layer = document.getElementById("proof-overlay-layer");
+      if (btn) {
+        btn.classList.toggle("is-on", showWatermarkProof);
+        btn.querySelector("span").textContent = showWatermarkProof ? "Overlay On" : "Overlay Off";
+      }
+      if (layer) layer.classList.toggle("is-hidden", !showWatermarkProof);
+    }
+
+    function toggleWatermarkProof() {
+      setWatermarkProofState(!showWatermarkProof);
+    }
+
+    function handleLogoPreviewError() {
+      const logoImg = document.getElementById("proof-logo-img");
+      const fallbackBox = document.getElementById("proof-logo-fallback");
+      const note = document.getElementById("logo-asset-note");
+      if (logoImg) logoImg.style.display = "none";
+      if (fallbackBox) fallbackBox.style.display = "flex";
+      if (note) note.classList.remove("is-hidden");
+    }
+
+    function getCloseDelaySeconds() {
+      const raw = parseInt(document.getElementById("close-delay-input").value, 10);
+      return Number.isNaN(raw) ? 30 : Math.max(0, raw);
+    }
+
+    function syncProofAspect() {
+      const ratio = document.getElementById("ai-aspect-ratio").value;
+      const stage = document.getElementById("proof-stage");
+      const label = document.getElementById("proof-aspect-label");
+      const resEl = document.querySelector(".plate-foot .mono:last-child");
+      const isLandscape = ratio === "16:9";
+      stage.classList.toggle("is-landscape", isLandscape);
+      label.textContent = isLandscape ? "PROOF PLATE · 16:9" : "PROOF PLATE · 9:16";
+      if (resEl) resEl.textContent = isLandscape ? "1920×1080" : "1080×1920";
+      updateLiveWatermarkProof();
+    }
+
+    function updateLiveWatermarkProof() {
+      const stage = document.getElementById("proof-stage");
+      const logoImg = document.getElementById("proof-logo-img");
+      const fallbackBox = document.getElementById("proof-logo-fallback");
+      const assetNote = document.getElementById("logo-asset-note");
+      const wmTextEl = document.getElementById("proof-wm-text");
+
+      const stageW = stage ? (stage.clientWidth || 256) : 256;
+      const isLandscape = stage && stage.classList.contains("is-landscape");
+      const targetW = isLandscape ? 1920 : 1080;
+      const scale = stageW / targetW;
+
+      const logoWidthPx = parseInt(document.getElementById("logo-width-slider").value || "160", 10);
+      const logoPadPx = parseInt(document.getElementById("logo-pad-slider").value || "35", 10);
+      const logoOpacityPct = parseInt(document.getElementById("logo-opacity-slider").value || "90", 10);
+      const logoPath = document.getElementById("logo-path-input").value.trim();
+
+      const scaledW = `${Math.max(20, Math.round(logoWidthPx * scale))}px`;
+      const scaledPad = `${Math.max(4, Math.round(logoPadPx * scale))}px`;
+      const opacityVal = (logoOpacityPct / 100).toFixed(2);
+
+      if (fallbackBox) {
+        fallbackBox.style.display = "none";
+        fallbackBox.style.width = scaledW;
+        fallbackBox.style.height = `${Math.max(16, Math.round(logoWidthPx * scale * 0.5))}px`;
+        fallbackBox.style.right = scaledPad;
+        fallbackBox.style.bottom = scaledPad;
+        fallbackBox.style.opacity = opacityVal;
+      }
+      if (assetNote) assetNote.classList.add("is-hidden");
+
+      if (logoImg) {
+        const assetName = logoPath.split(/[\\/]/).pop();
+        if (assetName) {
+          logoImg.src = `/assets/${encodeURIComponent(assetName)}`;
+          logoImg.style.display = "block";
+        }
+        logoImg.style.width = scaledW;
+        logoImg.style.right = scaledPad;
+        logoImg.style.bottom = scaledPad;
+        logoImg.style.opacity = opacityVal;
+      }
+
+      const thumbImg = document.getElementById("logo-preview-img");
+      if (thumbImg && logoPath) {
+        const assetName = logoPath.split(/[\\/]/).pop();
+        if (assetName) {
+          thumbImg.src = `/assets/${encodeURIComponent(assetName)}`;
+          thumbImg.style.display = "block";
+        }
+      }
+
+      const wmText = document.getElementById("watermark-text-input").value.trim();
+      const wmPos = document.getElementById("watermark-pos-select").value;
+      const wmFontSize = parseInt(document.getElementById("wm-fontsize-slider").value || "28", 10);
+
+      if (wmTextEl) {
+        if (!wmText) {
+          wmTextEl.style.display = "none";
+        } else {
+          wmTextEl.style.display = "block";
+          wmTextEl.textContent = wmText;
+          wmTextEl.style.fontSize = `${Math.max(9, Math.round(wmFontSize * scale * 1.45))}px`;
+          wmTextEl.style.top = "auto";
+          wmTextEl.style.bottom = "auto";
+          wmTextEl.style.left = "auto";
+          wmTextEl.style.right = "auto";
+          wmTextEl.style.transform = "none";
+
+          if (wmPos === "center") {
+            wmTextEl.style.top = "50%";
+            wmTextEl.style.left = "50%";
+            wmTextEl.style.transform = "translate(-50%, -50%)";
+          } else if (wmPos === "top_left") {
+            wmTextEl.style.top = "10px";
+            wmTextEl.style.left = "10px";
+          } else if (wmPos === "top_right") {
+            wmTextEl.style.top = "10px";
+            wmTextEl.style.right = "10px";
+          } else if (wmPos === "bottom_left") {
+            wmTextEl.style.bottom = "10px";
+            wmTextEl.style.left = "10px";
+          } else {
+            wmTextEl.style.bottom = "10px";
+            wmTextEl.style.right = "10px";
+          }
+        }
+      }
+    }
+
+    function syncDelaySummary() {
+      const waitSec = document.getElementById("copyright-wait-input").value || "30";
+      const closeSec = document.getElementById("close-delay-input").value || "30";
+      const waitEl = document.getElementById("summary-wait-text");
+      const closeEl = document.getElementById("summary-close-text");
+      if (waitEl) waitEl.textContent = `${waitSec}s copyright check before publish`;
+      if (closeEl) closeEl.textContent = parseInt(closeSec, 10) > 0
+        ? `Auto-closes Chrome after ${closeSec}s`
+        : "Keeps Chrome open after publish";
+    }
+
     async function fetchStatus() {
       try {
         const res = await fetch("/api/status");
         if (!res.ok) return;
         const data = await res.json();
 
-        // 1. Chrome Status
+        const badge = document.getElementById("chrome-status-badge");
         const dot = document.getElementById("chrome-status-dot");
         const text = document.getElementById("chrome-status-text");
+
         if (data.chrome_connected) {
-          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot shadow-sm shadow-emerald-400";
-          text.textContent = "Chrome Connected (Port 9222)";
-          text.className = "text-emerald-300 font-medium";
+          badge.className = "stamp stamp--ok";
+          dot.className = "status-dot status-dot--ok";
+          text.textContent = "Chrome CDP :9222 Online";
         } else {
-          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+          badge.className = "stamp stamp--amber";
+          dot.className = "status-dot status-dot--warn";
           text.textContent = "Chrome Offline";
-          text.className = "text-slate-400 font-medium";
         }
 
-        // 2. Active Job State
         const job = data.active_job;
         if (job) {
           isJobRunning = job.is_running;
           updateJobUI(job);
 
-          // If job has a newly generated video, auto-load into player
-          if (job.generated_video && (!document.getElementById("video-path-input").value || document.getElementById("video-path-input").value !== job.generated_video)) {
+          if (job.generated_video && document.getElementById("video-path-input").value !== job.generated_video) {
             setVideoFile(job.generated_video);
           }
+
+          if (job.stage === "success" && lastStage !== "success") {
+            loadExports();
+            if (job.exported_video) {
+              const name = job.exported_video.split("/").pop();
+              showToast(`Workflow complete: ${name}`, "ok");
+            }
+          } else if (job.stage === "error" && lastStage !== "error") {
+            showToast(job.error || "Job failed. Check Logs tab.", "err", 6000);
+          }
+
+          if (job.is_running && !userPinnedTab) {
+            switchInspectorTab("logs", false);
+          } else if (!job.is_running && lastStage !== job.stage && job.stage !== "success" && job.stage !== "error") {
+            userPinnedTab = false;
+          }
+
+          lastStage = job.stage || "idle";
         }
       } catch (e) {
         console.warn("Status fetch failed:", e);
       }
     }
 
+    function updatePipelineSteps(stage) {
+      const sCard = document.getElementById("step-card-source");
+      const rCard = document.getElementById("step-card-render");
+      const pCard = document.getElementById("step-card-publish");
+
+      const sStamp = document.getElementById("step-stamp-source");
+      const rStamp = document.getElementById("step-stamp-render");
+      const pStamp = document.getElementById("step-stamp-publish");
+
+      [sCard, rCard, pCard].forEach(c => c.classList.remove("is-active", "is-done", "is-error"));
+      [sStamp, rStamp, pStamp].forEach(s => s.className = "stamp stamp--muted");
+
+      if (stage === "ai_generating" || stage === "starting") {
+        sCard.classList.add("is-active");
+        sStamp.className = "stamp stamp--amber";
+        sStamp.textContent = stage === "ai_generating" ? "AI GEN" : "STARTING";
+        rStamp.textContent = "QUEUED";
+        pStamp.textContent = "STANDBY";
+      } else if (stage === "encoding") {
+        sCard.classList.add("is-done");
+        sStamp.className = "stamp stamp--ok";
+        sStamp.textContent = "READY";
+        rCard.classList.add("is-active");
+        rStamp.className = "stamp stamp--amber";
+        rStamp.textContent = "1080P60";
+        pStamp.textContent = "QUEUED";
+      } else if (stage === "uploading" || stage === "countdown" || stage === "closing") {
+        sCard.classList.add("is-done");
+        sStamp.className = "stamp stamp--ok";
+        sStamp.textContent = "READY";
+        rCard.classList.add("is-done");
+        rStamp.className = "stamp stamp--ok";
+        rStamp.textContent = "RENDERED";
+        pCard.classList.add("is-active");
+        pStamp.className = "stamp stamp--info";
+        pStamp.textContent = stage === "countdown" ? "COPYRIGHT" : stage === "closing" ? "CLOSING" : "CDP POST";
+      } else if (stage === "success") {
+        [sCard, rCard, pCard].forEach(c => c.classList.add("is-done"));
+        sStamp.className = "stamp stamp--ok"; sStamp.textContent = "DONE";
+        rStamp.className = "stamp stamp--ok"; rStamp.textContent = "1080P60";
+        pStamp.className = "stamp stamp--ok"; pStamp.textContent = "DONE";
+      } else if (stage === "error") {
+        pCard.classList.add("is-error");
+        pStamp.className = "stamp stamp--err";
+        pStamp.textContent = "FAILED";
+        sStamp.textContent = "CHECK LOG";
+        rStamp.textContent = "HALTED";
+      } else {
+        sStamp.textContent = "READY";
+        rStamp.textContent = "IDLE";
+        pStamp.textContent = "STANDBY";
+      }
+    }
+
     function updateJobUI(job) {
       const progressBar = document.getElementById("job-progress-bar");
+      const progressAria = document.getElementById("job-progressbar-aria");
       const percentEl = document.getElementById("job-percent");
       const badge = document.getElementById("job-stage-badge");
       const msg = document.getElementById("job-message");
 
-      const pct = Math.min(100, Math.max(0, job.progress || 0));
-      progressBar.style.width = pct + "%";
-      percentEl.textContent = Math.round(pct) + "%";
-      msg.textContent = job.message || "Working...";
+      const stage = job.stage || "idle";
+      const pct = stage === "success" ? 100 : Math.min(100, Math.max(0, job.progress || 0));
 
-      // Stage formatting
-      badge.textContent = (job.stage || "Idle").toUpperCase();
-      if (job.stage === "ai_generating") {
-        badge.className = "text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30";
-      } else if (job.stage === "encoding") {
-        badge.className = "text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30";
-      } else if (job.stage === "uploading" || job.stage === "countdown") {
-        badge.className = "text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30";
-      } else if (job.stage === "success") {
-        badge.className = "text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-        progressBar.style.width = "100%";
-        percentEl.textContent = "100%";
-      } else if (job.stage === "error") {
-        badge.className = "text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30";
+      progressBar.style.width = pct + "%";
+      progressAria.setAttribute("aria-valuenow", String(Math.round(pct)));
+      percentEl.textContent = Math.round(pct) + "%";
+      msg.textContent = job.message || "Ready";
+
+      progressBar.classList.remove("is-done", "is-error");
+      badge.textContent = stage.replace("_", " ").toUpperCase();
+
+      if (stage === "ai_generating" || stage === "encoding" || stage === "starting") {
+        badge.className = "stamp stamp--amber";
+      } else if (stage === "uploading" || stage === "countdown" || stage === "closing") {
+        badge.className = "stamp stamp--info";
+      } else if (stage === "success") {
+        badge.className = "stamp stamp--ok";
+        progressBar.classList.add("is-done");
+      } else if (stage === "error") {
+        badge.className = "stamp stamp--err";
+        progressBar.classList.add("is-error");
+      } else {
+        badge.className = "stamp stamp--muted";
       }
 
-      // Render logs
+      updatePipelineSteps(stage);
       renderLogs(job.logs || []);
 
-      // Toggle action buttons disabled state
-      const btnUpload = document.getElementById("btn-export-upload");
-      const btnExport = document.getElementById("btn-export-only");
-      const btnAi = document.getElementById("btn-generate-ai");
-      const btnAiPost = document.getElementById("btn-generate-and-post");
-
-      const disable = job.is_running;
-      [btnUpload, btnExport, btnAi, btnAiPost].forEach(b => {
-        if (!b) return;
-        b.disabled = disable;
-        if (disable) b.classList.add("opacity-50", "cursor-not-allowed");
-        else b.classList.remove("opacity-50", "cursor-not-allowed");
+      const disable = !!job.is_running;
+      ["btn-export-upload", "btn-export-only", "btn-generate-ai", "btn-generate-and-post"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = disable;
       });
     }
 
     function renderLogs(logs) {
       const container = document.getElementById("logs-container");
-      if (!logs || logs.length === 0) return;
+      const countBadge = document.getElementById("logs-count-badge");
+      const allLogs = Array.isArray(logs) ? logs : [];
+      lastServerLogCount = allLogs.length;
+
+      if (allLogs.length < clearedLogCount) {
+        clearedLogCount = 0;
+      }
+
+      const visibleLogs = allLogs.slice(clearedLogCount);
+      if (countBadge) countBadge.textContent = String(visibleLogs.length);
+      if (allLogs.length === 0) return;
+
+      if (visibleLogs.length === 0) {
+        container.innerHTML = "<div style='color:var(--ink-on-dark-muted);font-style:italic;'>[Logs cleared — waiting for new output]</div>";
+        return;
+      }
 
       const isScrolledToBottom = container.scrollHeight - container.clientHeight <= container.scrollTop + 50;
 
-      container.innerHTML = logs.map(l => {
-        let colorClass = "text-slate-300";
+      container.innerHTML = visibleLogs.map(l => {
+        let colorStyle = "color:#E7E5E4;";
         let badge = "";
         if (l.level === "success") {
-          colorClass = "text-emerald-400";
-          badge = "<span class='px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 mr-1.5'>OK</span>";
+          colorStyle = "color:#86EFAC;";
+          badge = "<span class='log-tag log-tag--ok'>OK</span>";
         } else if (l.level === "error") {
-          colorClass = "text-red-400 font-semibold";
-          badge = "<span class='px-1.5 py-0.5 text-[10px] rounded bg-red-500/20 text-red-300 mr-1.5'>ERR</span>";
+          colorStyle = "color:#FCA5A5;font-weight:600;";
+          badge = "<span class='log-tag log-tag--err'>ERR</span>";
         } else if (l.level === "warning") {
-          colorClass = "text-amber-400";
-          badge = "<span class='px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 mr-1.5'>WARN</span>";
+          colorStyle = "color:#FDE68A;";
+          badge = "<span class='log-tag log-tag--warn'>WARN</span>";
         }
-        return `<div class="leading-relaxed"><span class="text-slate-500 select-none mr-2">[${l.time}]</span>${badge}<span class="${colorClass}">${escapeHtml(l.msg)}</span></div>`;
+        return `<div class="log-line"><span class="log-time">[${escapeHtml(l.time || "")}]</span>${badge}<span style="${colorStyle}">${escapeHtml(l.msg || "")}</span></div>`;
       }).join("");
 
       if (isScrolledToBottom) {
@@ -709,7 +2216,6 @@
       return div.innerHTML;
     }
 
-    // Load initial settings
     async function loadConfig() {
       try {
         const res = await fetch("/api/config");
@@ -719,52 +2225,67 @@
         const cfg = data.config || {};
 
         if (cfg.target_page_url) document.getElementById("page-url-input").value = cfg.target_page_url;
-        if (cfg.flow_project_id && document.getElementById("flow-project-id-input")) {
-          document.getElementById("flow-project-id-input").value = cfg.flow_project_id;
+        if (cfg.flow_project_id) document.getElementById("flow-project-id-input").value = cfg.flow_project_id;
+        if (cfg.auto_close_chrome_seconds !== undefined) {
+          document.getElementById("close-delay-input").value = cfg.auto_close_chrome_seconds;
         }
         if (env.LOGO_PATH) document.getElementById("logo-path-input").value = env.LOGO_PATH;
         if (env.LOGO_WIDTH) {
           document.getElementById("logo-width-slider").value = env.LOGO_WIDTH;
           document.getElementById("logo-width-val").textContent = env.LOGO_WIDTH + "px";
         }
-        if (env.LOGO_PADDING) {
-          document.getElementById("logo-pad-slider").value = env.LOGO_PADDING;
-          document.getElementById("logo-pad-val").textContent = env.LOGO_PADDING + "px";
+        const padVal = env.LOGO_PADDING_X || env.LOGO_PADDING;
+        if (padVal) {
+          document.getElementById("logo-pad-slider").value = padVal;
+          document.getElementById("logo-pad-val").textContent = padVal + "px";
         }
         if (env.LOGO_OPACITY) {
           const pct = Math.round(parseFloat(env.LOGO_OPACITY) * 100);
           document.getElementById("logo-opacity-slider").value = pct;
           document.getElementById("logo-opacity-val").textContent = pct + "%";
         }
-        if (env.WATERMARK_TEXT) document.getElementById("watermark-text-input").value = env.WATERMARK_TEXT;
+        if (env.WATERMARK_TEXT !== undefined) document.getElementById("watermark-text-input").value = env.WATERMARK_TEXT;
         if (env.WATERMARK_POSITION) document.getElementById("watermark-pos-select").value = env.WATERMARK_POSITION;
         if (env.WATERMARK_FONT_SIZE) {
           document.getElementById("wm-fontsize-slider").value = env.WATERMARK_FONT_SIZE;
           document.getElementById("wm-fontsize-val").textContent = env.WATERMARK_FONT_SIZE + "px";
         }
-        if (env.COPYRIGHT_WAIT_SECONDS) document.getElementById("copyright-wait-input").value = env.COPYRIGHT_WAIT_SECONDS;
+        if (env.COPYRIGHT_WAIT_SECONDS) {
+          document.getElementById("copyright-wait-input").value = env.COPYRIGHT_WAIT_SECONDS;
+        } else if (cfg.copyright_wait_seconds) {
+          document.getElementById("copyright-wait-input").value = cfg.copyright_wait_seconds;
+        }
+
+        updateLiveWatermarkProof();
+        syncDelaySummary();
       } catch (e) {
         console.error("Failed to load config:", e);
       }
     }
 
-    // Save settings
     async function saveSettings() {
+      const padVal = document.getElementById("logo-pad-slider").value;
+      const closeDelayVal = getCloseDelaySeconds();
+      const copyWaitVal = document.getElementById("copyright-wait-input").value;
+
       const payload = {
         env: {
           LOGO_PATH: document.getElementById("logo-path-input").value.trim(),
           LOGO_WIDTH: document.getElementById("logo-width-slider").value,
-          LOGO_PADDING: document.getElementById("logo-pad-slider").value,
-          LOGO_OPACITY: (parseInt(document.getElementById("logo-opacity-slider").value) / 100).toFixed(2),
+          LOGO_PADDING: padVal,
+          LOGO_PADDING_X: padVal,
+          LOGO_PADDING_Y: padVal,
+          LOGO_OPACITY: (parseInt(document.getElementById("logo-opacity-slider").value, 10) / 100).toFixed(2),
           WATERMARK_TEXT: document.getElementById("watermark-text-input").value.trim(),
           WATERMARK_POSITION: document.getElementById("watermark-pos-select").value,
           WATERMARK_FONT_SIZE: document.getElementById("wm-fontsize-slider").value,
-          COPYRIGHT_WAIT_SECONDS: document.getElementById("copyright-wait-input").value
+          COPYRIGHT_WAIT_SECONDS: copyWaitVal
         },
         config: {
           target_page_url: document.getElementById("page-url-input").value.trim(),
-          copyright_wait_seconds: parseInt(document.getElementById("copyright-wait-input").value),
-          flow_project_id: document.getElementById("flow-project-id-input") ? document.getElementById("flow-project-id-input").value.trim() : ""
+          copyright_wait_seconds: parseInt(copyWaitVal, 10),
+          auto_close_chrome_seconds: closeDelayVal,
+          flow_project_id: document.getElementById("flow-project-id-input").value.trim()
         }
       };
 
@@ -775,70 +2296,80 @@
           body: JSON.stringify(payload)
         });
         const d = await res.json();
-        alert(d.message || "Settings updated successfully!");
+        showToast(d.message || "Settings saved to .env and config.json", "ok");
       } catch (e) {
-        alert("Failed to save settings: " + e);
+        showToast("Failed to save settings: " + e, "err");
       }
     }
 
-    // Browse native video file via Tkinter
     async function browseVideoFile() {
       try {
         const res = await fetch("/api/browse-file?type=video");
         const data = await res.json();
         if (data.file_path) {
           setVideoFile(data.file_path);
+          showToast("Loaded local video for preview.", "ok");
         }
       } catch (e) {
         console.error("Browse failed:", e);
+        showToast("Could not open file picker.", "err");
       }
     }
 
-    // Browse logo file
     async function browseLogoFile() {
       try {
         const res = await fetch("/api/browse-file?type=logo");
         const data = await res.json();
         if (data.file_path) {
           document.getElementById("logo-path-input").value = data.file_path;
+          updateLiveWatermarkProof();
+          showToast("Logo path updated. Click Save Settings to persist.", "info");
         }
       } catch (e) {
         console.error("Logo browse failed:", e);
+        showToast("Could not open logo picker.", "err");
       }
     }
 
-    function setVideoFile(pathStr) {
+    function setVideoFile(pathStr, streamUrl = null, enableOverlay = true) {
       document.getElementById("video-path-input").value = pathStr;
-      const preview = document.getElementById("preview-container");
+      const stage = document.getElementById("proof-stage");
       const player = document.getElementById("video-player");
       const sizeBadge = document.getElementById("preview-size-badge");
 
-      player.src = `/api/preview?path=${encodeURIComponent(pathStr)}`;
-      preview.classList.remove("hidden");
+      player.src = streamUrl || `/api/preview?path=${encodeURIComponent(pathStr)}`;
+      stage.classList.add("has-video");
+      setWatermarkProofState(enableOverlay);
 
       const fname = pathStr.split(/[\\/]/).pop();
-      sizeBadge.textContent = fname;
+      sizeBadge.textContent = fname || "Loaded clip";
+      sizeBadge.title = pathStr;
     }
 
-    // Drag & Drop Setup
     function setupDropZone() {
       const zone = document.getElementById("drop-zone");
       const fileInput = document.getElementById("file-input");
 
       zone.addEventListener("click", () => fileInput.click());
+      zone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
 
       zone.addEventListener("dragover", (e) => {
         e.preventDefault();
-        zone.classList.add("border-brand-500", "bg-brand-500/10");
+        zone.classList.add("is-dragover");
       });
 
       zone.addEventListener("dragleave", () => {
-        zone.classList.remove("border-brand-500", "bg-brand-500/10");
+        zone.classList.remove("is-dragover");
       });
 
       zone.addEventListener("drop", async (e) => {
         e.preventDefault();
-        zone.classList.remove("border-brand-500", "bg-brand-500/10");
+        zone.classList.remove("is-dragover");
         if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
           await uploadDroppedFile(e.dataTransfer.files[0]);
         }
@@ -864,73 +2395,80 @@
         if (data.success && data.file_path) {
           setVideoFile(data.file_path);
           msg.textContent = `Loaded ${data.filename} (${data.size_mb} MB)`;
+          showToast(`Loaded ${data.filename} (${data.size_mb} MB)`, "ok");
         } else {
-          alert("File upload failed: " + (data.error || "Unknown error"));
+          showToast("File upload failed: " + (data.error || "Unknown error"), "err");
         }
       } catch (e) {
-        alert("Upload error: " + e);
+        showToast("Upload error: " + e, "err");
       }
     }
 
     function clearFlowProjectId() {
       const input = document.getElementById("flow-project-id-input");
       if (input) input.value = "";
-      alert("Flow Project ID cleared! Next generation will automatically create and save a new project.");
+      showToast("Flow Project ID cleared. Next generation will create a new project.", "amber");
     }
 
-    // Start AI Video Generation
     async function startAiGeneration(action) {
-      const prompt = document.getElementById("ai-prompt-input").value.trim();
+      const promptInput = document.getElementById("ai-prompt-input");
+      const prompt = promptInput.value.trim();
       const aspectRatio = document.getElementById("ai-aspect-ratio").value;
       const caption = document.getElementById("caption-input").value.trim() || prompt;
       const pageUrl = document.getElementById("page-url-input").value.trim();
-      const closeDelay = parseInt(document.getElementById("close-delay-input").value) || 30;
-      const flowProjectId = document.getElementById("flow-project-id-input") ? document.getElementById("flow-project-id-input").value.trim() : "";
+      const closeDelay = getCloseDelaySeconds();
+      const flowProjectId = document.getElementById("flow-project-id-input").value.trim();
 
       if (!prompt) {
-        alert("Please enter a video prompt description first!");
-        document.getElementById("ai-prompt-input").focus();
+        showToast("Enter a video prompt description first.", "amber");
+        promptInput.focus();
         return;
       }
+
+      userPinnedTab = false;
 
       try {
         const res = await fetch("/api/ai/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            prompt: prompt,
+            prompt,
             provider: currentAiProvider,
             aspect_ratio: aspectRatio,
-            caption: caption,
+            caption,
             page_url: pageUrl,
-            action: action,
+            action,
             close_delay: closeDelay,
             flow_project_id: flowProjectId
           })
         });
         const data = await res.json();
         if (!res.ok) {
-          alert("Cannot start AI generation: " + (data.error || "Error"));
+          showToast("Cannot start AI generation: " + (data.error || "Error"), "err");
         } else {
+          showToast("AI generation started.", "ok");
+          switchInspectorTab("logs", false);
           fetchStatus();
         }
       } catch (e) {
-        alert("Request error: " + e);
+        showToast("Request error: " + e, "err");
       }
     }
 
-    // Start Workflow Job (Local video export/upload)
     async function startJob(action) {
       const videoPath = document.getElementById("video-path-input").value.trim();
       const caption = document.getElementById("caption-input").value.trim();
       const pageUrl = document.getElementById("page-url-input").value.trim();
-      const closeDelay = parseInt(document.getElementById("close-delay-input").value) || 30;
+      const closeDelay = getCloseDelaySeconds();
 
       if (!videoPath) {
-        alert("Please select or drop a video file first!");
+        showToast("Select or drop a video file first.", "amber");
+        switchMode("local");
         browseVideoFile();
         return;
       }
+
+      userPinnedTab = false;
 
       try {
         const res = await fetch("/api/start-job", {
@@ -938,65 +2476,80 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             video_path: videoPath,
-            caption: caption,
+            caption,
             page_url: pageUrl,
-            action: action,
+            action,
             close_delay: closeDelay
           })
         });
         const data = await res.json();
         if (!res.ok) {
-          alert("Cannot start job: " + (data.error || "Error"));
+          showToast("Cannot start job: " + (data.error || "Error"), "err");
         } else {
+          showToast("Workflow started.", "ok");
+          switchInspectorTab("logs", false);
           fetchStatus();
         }
       } catch (e) {
-        alert("Request error: " + e);
+        showToast("Request error: " + e, "err");
       }
     }
 
-    // Launch Chrome CDP
     async function launchChrome() {
       try {
         const res = await fetch("/api/launch-chrome", { method: "POST" });
         const d = await res.json();
+        showToast(d.message || "Launching Chrome on port 9222...", "info");
         setTimeout(fetchStatus, 2000);
       } catch (e) {
-        alert("Launch failed: " + e);
+        showToast("Chrome launch failed: " + e, "err");
       }
     }
 
-    // Load exports list
     async function loadExports() {
       try {
         const res = await fetch("/api/exports");
         const data = await res.json();
         const list = document.getElementById("exports-list");
-        if (!data.exports || data.exports.length === 0) {
-          list.innerHTML = "<div class='text-xs text-slate-500 italic p-2'>No exported videos yet.</div>";
+        const badge = document.getElementById("exports-count-badge");
+        const exportsArr = data.exports || [];
+
+        if (badge) badge.textContent = String(exportsArr.length);
+
+        if (exportsArr.length === 0) {
+          list.innerHTML = "<div class='field-meta' style='padding:12px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius-sm);'>No exported videos yet. Render a 1080p60 video to see it here.</div>";
           return;
         }
 
-        list.innerHTML = data.exports.map(item => `
-          <div class="p-2.5 rounded-xl bg-dark-900 border border-slate-800 hover:border-slate-700 transition flex items-center justify-between text-xs">
-            <div class="overflow-hidden mr-2">
-              <p class="font-medium text-slate-200 truncate" title="${item.name}">${item.name}</p>
-              <p class="text-[10px] text-slate-500">${item.size_mb} MB • ${item.modified}</p>
+        list.innerHTML = exportsArr.map(item => `
+          <div class="export-row">
+            <div class="export-info">
+              <p class="export-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
+              <p class="export-meta mono">${escapeHtml(String(item.size_mb))} MB · ${escapeHtml(item.modified)}</p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <a href="${item.url}" target="_blank" class="p-1 hover:bg-slate-800 rounded text-brand-400" title="Play / Download">
-                <i data-lucide="play-circle" class="w-4 h-4"></i>
+            <div class="export-actions">
+              <button type="button" onclick="loadExportIntoProof(${JSON.stringify(item.name)}, ${JSON.stringify(item.url)})" class="btn btn--sm" title="Preview in Proof Plate">
+                <i data-lucide="eye" style="width:13px;height:13px;"></i>
+                <span>Load</span>
+              </button>
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="btn btn--sm" title="Open video in new tab">
+                <i data-lucide="external-link" style="width:13px;height:13px;"></i>
               </a>
             </div>
           </div>
         `).join("");
-        lucide.createIcons();
+
+        if (window.lucide) lucide.createIcons();
       } catch (e) {
         console.error("Load exports failed:", e);
       }
     }
 
-    // Open Explorer Folder
+    function loadExportIntoProof(filename, url) {
+      setVideoFile(`exports/${filename}`, url, false);
+      showToast(`Loaded ${filename} (overlay disabled for already-rendered export).`, "ok");
+    }
+
     async function openFolder(folderName) {
       try {
         await fetch("/api/open-folder", {
@@ -1025,12 +2578,15 @@
     }
 
     function clearLogs() {
-      document.getElementById("logs-container").innerHTML = "<div class='text-slate-500 italic'>[Logs cleared]</div>";
+      clearedLogCount = lastServerLogCount;
+      document.getElementById("logs-container").innerHTML = "<div style='color:var(--ink-on-dark-muted);font-style:italic;'>[Logs cleared — waiting for new output]</div>";
+      const countBadge = document.getElementById("logs-count-badge");
+      if (countBadge) countBadge.textContent = "0";
     }
 
     function copyLogs() {
       const text = document.getElementById("logs-container").innerText;
-      navigator.clipboard.writeText(text).then(() => alert("Logs copied to clipboard!"));
+      navigator.clipboard.writeText(text).then(() => showToast("Execution logs copied to clipboard.", "ok"));
     }
   </script>
 </body>

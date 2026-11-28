@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T18:23:00Z",
+  "title": "Design System: LoopFlow",
+  "extensions": {
+    "colorMeta": {
+      "amber-primary": {
+        "role": "primary",
+        "displayName": "Amber Primary",
+        "canonical": "#D97706",
+        "tonalRamp": [
+          "oklch(24% 0.06 67)",
+          "oklch(34% 0.09 67)",
+          "oklch(45% 0.13 67)",
+          "oklch(56% 0.16 67)",
+          "oklch(67% 0.18 67)",
+          "oklch(77% 0.15 72)",
+          "oklch(87% 0.10 78)",
+          "oklch(95% 0.04 82)"
+        ]
+      },
+      "amber-bright": {
+        "role": "primary",
+        "displayName": "Amber Bright",
+        "canonical": "#F59E0B",
+        "tonalRamp": [
+          "oklch(25% 0.06 76)",
+          "oklch(36% 0.09 76)",
+          "oklch(48% 0.13 76)",
+          "oklch(60% 0.16 76)",
+          "oklch(76% 0.17 76)",
+          "oklch(84% 0.14 80)",
+          "oklch(91% 0.09 84)",
+          "oklch(96% 0.04 88)"
+        ]
+      },
+      "amber-hover": {
+        "role": "primary",
+        "displayName": "Amber Hover",
+        "canonical": "#B45309",
+        "tonalRamp": [
+          "oklch(22% 0.05 58)",
+          "oklch(32% 0.09 58)",
+          "oklch(44% 0.12 58)",
+          "oklch(55% 0.14 58)",
+          "oklch(66% 0.14 62)",
+          "oklch(77% 0.11 66)",
+          "oklch(87% 0.07 72)",
+          "oklch(95% 0.03 78)"
+        ]
+      },
+      "amber-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink",
+        "canonical": "#92400E",
+        "tonalRamp": [
+          "oklch(20% 0.05 55)",
+          "oklch(30% 0.08 55)",
+          "oklch(43% 0.11 55)",
+          "oklch(54% 0.12 56)",
+          "oklch(65% 0.11 60)",
+          "oklch(76% 0.09 65)",
+          "oklch(87% 0.06 72)",
+          "oklch(95% 0.02 78)"
+        ]
+      },
+      "amber-tint": {
+        "role": "primary",
+        "displayName": "Amber Tint",
+        "canonical": "#FEF3C7",
+        "tonalRamp": [
+          "oklch(24% 0.04 86)",
+          "oklch(35% 0.06 86)",
+          "oklch(47% 0.08 88)",
+          "oklch(60% 0.09 90)",
+          "oklch(73% 0.09 92)",
+          "oklch(85% 0.08 92)",
+          "oklch(92% 0.07 93)",
+          "oklch(96% 0.05 94)"
+        ]
+      },
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "#F4EFE6",
+        "tonalRamp": [
+          "oklch(18% 0.01 75)",
+          "oklch(29% 0.01 75)",
+          "oklch(42% 0.01 75)",
+          "oklch(55% 0.015 78)",
+          "oklch(69% 0.015 80)",
+          "oklch(82% 0.015 80)",
+          "oklch(91% 0.014 80)",
+          "oklch(95% 0.012 80)"
+        ]
+      },
+      "archival-rail": {
+        "role": "neutral",
+        "displayName": "Archival Rail",
+        "canonical": "#EAE3D5",
+        "tonalRamp": [
+          "oklch(17% 0.01 78)",
+          "oklch(28% 0.012 78)",
+          "oklch(40% 0.015 78)",
+          "oklch(53% 0.018 80)",
+          "oklch(67% 0.02 82)",
+          "oklch(80% 0.02 82)",
+          "oklch(91% 0.018 82)",
+          "oklch(95% 0.014 82)"
+        ]
+      },
+      "archival-rail-deep": {
+        "role": "neutral",
+        "displayName": "Archival Rail Deep",
+        "canonical": "#E1D8C6",
+        "tonalRamp": [
+          "oklch(17% 0.01 78)",
+          "oklch(27% 0.015 78)",
+          "oklch(39% 0.018 78)",
+          "oklch(52% 0.022 80)",
+          "oklch(66% 0.024 80)",
+          "oklch(79% 0.024 82)",
+          "oklch(88% 0.022 82)",
+          "oklch(95% 0.015 82)"
+        ]
+      },
+      "bone-sheet": {
+        "role": "neutral",
+        "displayName": "Bone Sheet",
+        "canonical": "#FFFDF9",
+        "tonalRamp": [
+          "oklch(18% 0.005 80)",
+          "oklch(30% 0.006 80)",
+          "oklch(43% 0.007 80)",
+          "oklch(57% 0.008 80)",
+          "oklch(71% 0.008 82)",
+          "oklch(84% 0.008 82)",
+          "oklch(93% 0.007 84)",
+          "oklch(99% 0.006 85)"
+        ]
+      },
+      "inset-well": {
+        "role": "neutral",
+        "displayName": "Inset Well",
+        "canonical": "#FAF7F2",
+        "tonalRamp": [
+          "oklch(18% 0.006 78)",
+          "oklch(29% 0.008 78)",
+          "oklch(42% 0.009 78)",
+          "oklch(56% 0.01 80)",
+          "oklch(70% 0.01 80)",
+          "oklch(83% 0.01 80)",
+          "oklch(92% 0.009 80)",
+          "oklch(97% 0.008 80)"
+        ]
+      },
+      "proof-plate": {
+        "role": "neutral",
+        "displayName": "Proof Plate",
+        "canonical": "#141210",
+        "tonalRamp": [
+          "oklch(15% 0.006 60)",
+          "oklch(22% 0.008 60)",
+          "oklch(34% 0.009 60)",
+          "oklch(47% 0.01 60)",
+          "oklch(61% 0.01 62)",
+          "oklch(75% 0.008 65)",
+          "oklch(87% 0.006 68)",
+          "oklch(95% 0.004 70)"
+        ]
+      },
+      "proof-well": {
+        "role": "neutral",
+        "displayName": "Proof Well",
+        "canonical": "#1D1A17",
+        "tonalRamp": [
+          "oklch(15% 0.007 60)",
+          "oklch(22% 0.008 60)",
+          "oklch(34% 0.009 60)",
+          "oklch(47% 0.01 60)",
+          "oklch(61% 0.01 62)",
+          "oklch(75% 0.008 65)",
+          "oklch(87% 0.006 68)",
+          "oklch(95% 0.004 70)"
+        ]
+      },
+      "proof-stage": {
+        "role": "neutral",
+        "displayName": "Proof Stage",
+        "canonical": "#0A0908",
+        "tonalRamp": [
+          "oklch(12% 0.004 60)",
+          "oklch(21% 0.006 60)",
+          "oklch(33% 0.007 60)",
+          "oklch(46% 0.008 60)",
+          "oklch(60% 0.008 62)",
+          "oklch(74% 0.007 65)",
+          "oklch(87% 0.005 68)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "espresso-ink": {
+        "role": "neutral",
+        "displayName": "Espresso Ink",
+        "canonical": "#1C1917",
+        "tonalRamp": [
+          "oklch(15% 0.006 55)",
+          "oklch(21% 0.008 55)",
+          "oklch(33% 0.009 55)",
+          "oklch(47% 0.01 58)",
+          "oklch(61% 0.01 60)",
+          "oklch(75% 0.009 62)",
+          "oklch(87% 0.007 65)",
+          "oklch(95% 0.004 68)"
+        ]
+      },
+      "stone-secondary": {
+        "role": "neutral",
+        "displayName": "Stone Secondary",
+        "canonical": "#44403C",
+        "tonalRamp": [
+          "oklch(16% 0.007 58)",
+          "oklch(26% 0.009 58)",
+          "oklch(37% 0.01 58)",
+          "oklch(49% 0.011 60)",
+          "oklch(63% 0.011 62)",
+          "oklch(76% 0.009 64)",
+          "oklch(87% 0.007 68)",
+          "oklch(95% 0.004 70)"
+        ]
+      },
+      "stone-muted": {
+        "role": "neutral",
+        "displayName": "Stone Muted",
+        "canonical": "#57534E",
+        "tonalRamp": [
+          "oklch(16% 0.007 60)",
+          "oklch(26% 0.009 60)",
+          "oklch(37% 0.01 60)",
+          "oklch(44% 0.01 60)",
+          "oklch(60% 0.01 62)",
+          "oklch(74% 0.009 64)",
+          "oklch(86% 0.007 68)",
+          "oklch(95% 0.004 70)"
+        ]
+      },
+      "dark-ink-muted": {
+        "role": "neutral",
+        "displayName": "Dark Ink Muted",
+        "canonical": "#A8A29E",
+        "tonalRamp": [
+          "oklch(16% 0.006 58)",
+          "oklch(27% 0.008 58)",
+          "oklch(39% 0.009 58)",
+          "oklch(52% 0.01 60)",
+          "oklch(65% 0.01 60)",
+          "oklch(71% 0.01 60)",
+          "oklch(85% 0.007 64)",
+          "oklch(95% 0.004 68)"
+        ]
+      },
+      "hairline-border": {
+        "role": "neutral",
+        "displayName": "Hairline Border",
+        "canonical": "#C9BFA9",
+        "tonalRamp": [
+          "oklch(17% 0.012 82)",
+          "oklch(28% 0.018 82)",
+          "oklch(40% 0.022 82)",
+          "oklch(54% 0.026 82)",
+          "oklch(68% 0.028 82)",
+          "oklch(80% 0.028 82)",
+          "oklch(89% 0.02 82)",
+          "oklch(95% 0.012 82)"
+        ]
+      },
+      "hairline-subtle": {
+        "role": "neutral",
+        "displayName": "Hairline Subtle",
+        "canonical": "#DFD7C8",
+        "tonalRamp": [
+          "oklch(17% 0.01 80)",
+          "oklch(28% 0.014 80)",
+          "oklch(41% 0.017 80)",
+          "oklch(54% 0.02 80)",
+          "oklch(68% 0.022 80)",
+          "oklch(80% 0.022 80)",
+          "oklch(88% 0.02 80)",
+          "oklch(95% 0.012 80)"
+        ]
+      },
+      "stamp-green": {
+        "role": "secondary",
+        "displayName": "Stamp Green",
+        "canonical": "#15803D",
+        "tonalRamp": [
+          "oklch(22% 0.06 148)",
+          "oklch(34% 0.10 148)",
+          "oklch(46% 0.13 148)",
+          "oklch(52% 0.14 148)",
+          "oklch(64% 0.14 148)",
+          "oklch(76% 0.11 148)",
+          "oklch(87% 0.07 148)",
+          "oklch(95% 0.03 148)"
+        ]
+      },
+      "stamp-green-tint": {
+        "role": "secondary",
+        "displayName": "Stamp Green Tint",
+        "canonical": "#DCFCE7",
+        "tonalRamp": [
+          "oklch(23% 0.04 148)",
+          "oklch(35% 0.06 148)",
+          "oklch(48% 0.08 148)",
+          "oklch(61% 0.09 148)",
+          "oklch(74% 0.09 148)",
+          "oklch(86% 0.07 148)",
+          "oklch(93% 0.06 148)",
+          "oklch(97% 0.04 148)"
+        ]
+      },
+      "stamp-crimson": {
+        "role": "secondary",
+        "displayName": "Stamp Crimson",
+        "canonical": "#B91C1C",
+        "tonalRamp": [
+          "oklch(22% 0.07 26)",
+          "oklch(33% 0.12 26)",
+          "oklch(45% 0.17 26)",
+          "oklch(51% 0.19 26)",
+          "oklch(63% 0.17 26)",
+          "oklch(75% 0.13 26)",
+          "oklch(87% 0.08 26)",
+          "oklch(95% 0.03 26)"
+        ]
+      },
+      "stamp-crimson-tint": {
+        "role": "secondary",
+        "displayName": "Stamp Crimson Tint",
+        "canonical": "#FEE2E2",
+        "tonalRamp": [
+          "oklch(23% 0.04 22)",
+          "oklch(35% 0.06 22)",
+          "oklch(48% 0.08 22)",
+          "oklch(61% 0.08 22)",
+          "oklch(74% 0.07 22)",
+          "oklch(86% 0.06 22)",
+          "oklch(92% 0.05 22)",
+          "oklch(96% 0.03 22)"
+        ]
+      },
+      "stamp-cobalt": {
+        "role": "secondary",
+        "displayName": "Stamp Cobalt",
+        "canonical": "#1D4ED8",
+        "tonalRamp": [
+          "oklch(22% 0.08 263)",
+          "oklch(34% 0.14 263)",
+          "oklch(46% 0.19 263)",
+          "oklch(54% 0.20 263)",
+          "oklch(66% 0.17 263)",
+          "oklch(78% 0.12 263)",
+          "oklch(88% 0.07 263)",
+          "oklch(95% 0.03 263)"
+        ]
+      },
+      "stamp-cobalt-tint": {
+        "role": "secondary",
+        "displayName": "Stamp Cobalt Tint",
+        "canonical": "#DBEAFE",
+        "tonalRamp": [
+          "oklch(23% 0.04 256)",
+          "oklch(35% 0.06 256)",
+          "oklch(48% 0.08 256)",
+          "oklch(61% 0.09 256)",
+          "oklch(74% 0.08 256)",
+          "oklch(85% 0.07 256)",
+          "oklch(91% 0.05 256)",
+          "oklch(96% 0.03 256)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Studio wordmark in the sticky top header." },
+      "headline": { "displayName": "Headline", "purpose": "Uppercase card and inspector section titles." },
+      "body": { "displayName": "Body", "purpose": "Prompt/caption textareas, workflow messages, and form values." },
+      "label": { "displayName": "Label", "purpose": "Button captions, field labels, and segmented mode switches." },
+      "mono-metric": { "displayName": "Mono Metric", "purpose": "Tabular job completion percentage beside the pipeline track." },
+      "mono-stamp": { "displayName": "Mono Stamp", "purpose": "Uppercase stamped stage badges, plate titles, and step indices." },
+      "mono-log": { "displayName": "Mono Log", "purpose": "Execution terminal lines, file paths, counters, and export rows." }
+    },
+    "shadows": [
+      { "name": "toast-overlay", "value": "0 8px 20px rgba(28, 25, 23, 0.22)", "purpose": "Floating notification tray elevation over the flat workspace." },
+      { "name": "slider-thumb", "value": "0 1px 2px rgba(28, 25, 23, 0.25)", "purpose": "Subtle tactile grip on watermark range slider thumbs." },
+      { "name": "status-beacon-ok", "value": "0 0 0 2px rgba(21, 128, 61, 0.22)", "purpose": "Crisp status halo around the 7px Chrome CDP online dot." },
+      { "name": "proof-logo-shadow", "value": "drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5))", "purpose": "Legibility separation for PNG logo watermarks over bright video frames." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Default exponential ease-out curve for all interactive transitions." },
+      { "name": "duration-state", "value": "150ms", "purpose": "Button, input border, tab, and overlay fade transitions." },
+      { "name": "duration-press", "value": "120ms", "purpose": "Tactile 1px button press feedback on active state." },
+      { "name": "duration-progress", "value": "220ms", "purpose": "Pipeline progress bar width fill and toast entrance (180ms)." }
+    ],
+    "breakpoints": [
+      { "name": "compact-workspace", "value": "1240px" },
+      { "name": "single-column", "value": "960px" },
+      { "name": "mobile", "value": "600px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Amber Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-visibility primary studio CTA pairing Amber Bright with Espresso Ink.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn--primary\">\n  <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\"/><path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\"/><path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/></svg>\n  <span>1-Click Generate &amp; Post to FB</span>\n</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 13px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--border, #C9BFA9); background: var(--bg-sheet, #FFFDF9); color: var(--ink, #1C1917); font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform 120ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active:not(:disabled) { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #D97706); outline-offset: 2px; } .ds-btn--primary { background: #F59E0B; border-color: var(--accent-hover, #B45309); color: var(--ink, #1C1917); } .ds-btn--primary:hover:not(:disabled) { background: var(--accent, #D97706); border-color: var(--accent-ink, #92400E); color: var(--ink, #1C1917); }"
+    },
+    {
+      "name": "Ink Action Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "High-contrast dark ink button for local render and configuration save commitments.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn--ink\">\n  <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/></svg>\n  <span>Render 1080p60 &amp; Upload to FB</span>\n</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 13px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--border, #C9BFA9); background: var(--bg-sheet, #FFFDF9); color: var(--ink, #1C1917); font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform 120ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active:not(:disabled) { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #D97706); outline-offset: 2px; } .ds-btn--ink { background: var(--ink, #1C1917); border-color: var(--ink, #1C1917); color: var(--bg-sheet, #FFFDF9); } .ds-btn--ink:hover:not(:disabled) { background: #292524; border-color: #292524; }"
+    },
+    {
+      "name": "Stamped Status Token",
+      "kind": "chip",
+      "refersTo": "stamp-status",
+      "description": "Bordered monospace status stamps used for Chrome CDP health and pipeline stage states.",
+      "html": "<div class=\"ds-stamp-row\">\n  <span class=\"ds-stamp ds-stamp--ok\"><span class=\"ds-status-dot ds-status-dot--ok\"></span>Chrome CDP :9222 Online</span>\n  <span class=\"ds-stamp ds-stamp--amber\">1080P60</span>\n  <span class=\"ds-stamp ds-stamp--info\">CDP POST</span>\n  <span class=\"ds-stamp ds-stamp--err\">FAILED</span>\n  <span class=\"ds-stamp ds-stamp--muted\">STANDBY</span>\n</div>",
+      "css": ".ds-stamp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ds-stamp { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1.5px solid var(--border-strong, #1C1917); border-radius: 3px; background: var(--bg-sheet, #FFFDF9); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; } .ds-stamp--muted { border-color: var(--border, #C9BFA9); color: var(--ink-muted, #57534E); background: var(--bg-inset, #FAF7F2); } .ds-stamp--ok { border-color: var(--ok, #15803D); color: var(--ok, #15803D); background: var(--ok-tint, #DCFCE7); } .ds-stamp--amber { border-color: var(--accent-hover, #B45309); color: var(--accent-ink, #92400E); background: var(--accent-tint, #FEF3C7); } .ds-stamp--info { border-color: var(--info, #1D4ED8); color: var(--info, #1D4ED8); background: var(--info-tint, #DBEAFE); } .ds-stamp--err { border-color: var(--err, #B91C1C); color: var(--err, #B91C1C); background: var(--err-tint, #FEE2E2); } .ds-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-muted, #57534E); flex-shrink: 0; } .ds-status-dot--ok { background: var(--ok, #15803D); box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.22); }"
+    },
+    {
+      "name": "Segmented Switcher & Inspector Tabs",
+      "kind": "nav",
+      "refersTo": "segmented-tab",
+      "description": "Source mode segmented switch and 3-column inspector tab bar with 2px amber active rule.",
+      "html": "<div class=\"ds-nav-stack\">\n  <div class=\"ds-seg-group\" role=\"tablist\" aria-label=\"Video source mode\">\n    <button type=\"button\" class=\"ds-seg-btn is-active\" aria-selected=\"true\">\n      <svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/></svg>\n      <span>AI Video Generator</span>\n    </button>\n    <button type=\"button\" class=\"ds-seg-btn\" aria-selected=\"false\">\n      <svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 3v18\"/><path d=\"M3 7.5h4\"/><path d=\"M3 12h18\"/><path d=\"M3 16.5h4\"/><path d=\"M17 3v18\"/><path d=\"M17 7.5h4\"/><path d=\"M17 16.5h4\"/></svg>\n      <span>Upload Local File</span>\n    </button>\n  </div>\n  <div class=\"ds-inspector-tabs\" role=\"tablist\" aria-label=\"Inspector sections\">\n    <button type=\"button\" class=\"ds-itab is-active\" aria-selected=\"true\"><span>Specs</span></button>\n    <button type=\"button\" class=\"ds-itab\" aria-selected=\"false\"><span>Logs</span><span class=\"ds-itab-count\">12</span></button>\n    <button type=\"button\" class=\"ds-itab\" aria-selected=\"false\"><span>Exports</span><span class=\"ds-itab-count\">4</span></button>\n  </div>\n</div>",
+      "css": ".ds-nav-stack { display: flex; flex-direction: column; gap: 12px; max-width: 410px; } .ds-seg-group { display: inline-flex; width: fit-content; border: 1px solid var(--border, #C9BFA9); border-radius: var(--radius-sm, 4px); background: var(--bg-paper, #F4EFE6); padding: 2px; gap: 2px; } .ds-seg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: none; border-radius: 3px; background: transparent; color: var(--ink-muted, #57534E); font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-seg-btn:hover { color: var(--ink, #1C1917); } .ds-seg-btn.is-active { background: var(--ink, #1C1917); color: var(--bg-sheet, #FFFDF9); } .ds-seg-btn:focus-visible, .ds-itab:focus-visible { outline: 2px solid var(--accent, #D97706); outline-offset: 2px; } .ds-inspector-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg-rail-deep, #E1D8C6); border: 1px solid var(--border, #C9BFA9); } .ds-itab { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; border: none; border-right: 1px solid var(--border, #C9BFA9); border-bottom: 2px solid transparent; background: transparent; font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted, #57534E); cursor: pointer; transition: background 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-itab:last-child { border-right: none; } .ds-itab:hover { color: var(--ink, #1C1917); background: rgba(255, 253, 249, 0.45); } .ds-itab.is-active { background: var(--bg-sheet, #FFFDF9); color: var(--ink, #1C1917); border-bottom-color: var(--accent, #D97706); } .ds-itab-count { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 10.5px; padding: 1px 5px; border-radius: 3px; background: var(--bg-paper, #F4EFE6); border: 1px solid var(--border, #C9BFA9); color: var(--ink-secondary, #44403C); }"
+    },
+    {
+      "name": "Form Field & Monospace Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Recessed inset text field with label/counter header row and amber focus border.",
+      "html": "<div class=\"ds-field\">\n  <div class=\"ds-field-label-row\">\n    <label for=\"ds-demo-url\" class=\"ds-field-label\">Facebook Page URL</label>\n    <span class=\"ds-field-meta\">Target Page</span>\n  </div>\n  <input id=\"ds-demo-url\" type=\"text\" class=\"ds-input ds-mono\" value=\"https://www.facebook.com/profile.php?id=61596665110405\" placeholder=\"Enter Facebook Page URL...\">\n</div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 5px; font-family: var(--font-sans, 'Barlow', sans-serif); } .ds-field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-field-label { font-size: 12.5px; font-weight: 600; color: var(--ink-secondary, #44403C); } .ds-field-meta { font-size: 12px; color: var(--ink-muted, #57534E); } .ds-mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 12.5px; } .ds-input { width: 100%; background: var(--bg-inset, #FAF7F2); border: 1px solid var(--border, #C9BFA9); border-radius: var(--radius-sm, 4px); padding: 7px 10px; color: var(--ink, #1C1917); caret-color: var(--accent, #D97706); transition: border-color 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background 150ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-input::placeholder { color: #57534E; } .ds-input:focus { border-color: var(--accent, #D97706); background: var(--bg-sheet, #FFFDF9); outline: none; } .ds-input:focus-visible { outline: 2px solid var(--accent, #D97706); outline-offset: 2px; }"
+    },
+    {
+      "name": "Archival Sheet Card & Chips",
+      "kind": "card",
+      "refersTo": "sheet-card",
+      "description": "Bone-stock container with hairline section rule and quick-tag insertion chips.",
+      "html": "<section class=\"ds-sheet\">\n  <div class=\"ds-sheet-head\">\n    <h2 class=\"ds-sheet-title\">\n      <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#15803D\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/></svg>\n      <span>Facebook Post &amp; Render</span>\n    </h2>\n    <span class=\"ds-field-meta\">Auto-navigates to Page on upload</span>\n  </div>\n  <div class=\"ds-chip-row\">\n    <button type=\"button\" class=\"ds-chip\">#humor</button>\n    <button type=\"button\" class=\"ds-chip\">#worklife</button>\n    <button type=\"button\" class=\"ds-chip\">#reels</button>\n  </div>\n</section>",
+      "css": ".ds-sheet { background: var(--bg-sheet, #FFFDF9); border: 1px solid var(--border, #C9BFA9); border-radius: var(--radius-md, 6px); padding: 13px 16px; display: flex; flex-direction: column; gap: 10px; font-family: var(--font-sans, 'Barlow', sans-serif); } .ds-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle, #DFD7C8); flex-wrap: wrap; } .ds-sheet-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink, #1C1917); display: flex; align-items: center; gap: 8px; } .ds-field-meta { font-size: 12px; color: var(--ink-muted, #57534E); } .ds-chip-row { display: flex; flex-wrap: wrap; gap: 6px; } .ds-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--border, #C9BFA9); border-radius: var(--radius-sm, 4px); background: var(--bg-paper, #F4EFE6); color: var(--ink-secondary, #44403C); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: border-color 140ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background 140ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color 140ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-chip:hover { border-color: var(--ink, #1C1917); background: var(--bg-sheet, #FFFDF9); color: var(--ink, #1C1917); } .ds-chip:focus-visible { outline: 2px solid var(--accent, #D97706); outline-offset: 2px; }"
+    },
+    {
+      "name": "Pipeline Ledger Step",
+      "kind": "custom",
+      "refersTo": "pipeline-step",
+      "description": "3-stage pipeline step row showing done, active, and standby stamped states.",
+      "html": "<div class=\"ds-pipeline-steps\">\n  <div class=\"ds-pipeline-step is-done\">\n    <div class=\"ds-step-label\"><span class=\"ds-step-num\">01</span><span>Source · AI / Local</span></div>\n    <span class=\"ds-stamp ds-stamp--ok\">READY</span>\n  </div>\n  <div class=\"ds-pipeline-step is-active\">\n    <div class=\"ds-step-label\"><span class=\"ds-step-num\">02</span><span>Render · 1080p60 Watermark</span></div>\n    <span class=\"ds-stamp ds-stamp--amber\">1080P60</span>\n  </div>\n  <div class=\"ds-pipeline-step\">\n    <div class=\"ds-step-label\"><span class=\"ds-step-num\">03</span><span>Publish · Chrome CDP</span></div>\n    <span class=\"ds-stamp ds-stamp--muted\">STANDBY</span>\n  </div>\n</div>",
+      "css": ".ds-pipeline-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; font-family: var(--font-sans, 'Barlow', sans-serif); } .ds-pipeline-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--border-subtle, #DFD7C8); border-radius: var(--radius-sm, 4px); background: var(--bg-inset, #FAF7F2); transition: border-color 180ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background 180ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-pipeline-step.is-active { border-color: var(--accent, #D97706); background: var(--accent-tint, #FEF3C7); } .ds-pipeline-step.is-done { border-color: var(--ok, #15803D); background: #F0FDF4; } .ds-step-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink, #1C1917); min-width: 0; } .ds-step-num { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 600; color: var(--ink-muted, #57534E); } .ds-stamp { display: inline-flex; align-items: center; padding: 3px 8px; border: 1.5px solid var(--border-strong, #1C1917); border-radius: 3px; background: var(--bg-sheet, #FFFDF9); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.2; } .ds-stamp--muted { border-color: var(--border, #C9BFA9); color: var(--ink-muted, #57534E); background: var(--bg-inset, #FAF7F2); } .ds-stamp--ok { border-color: var(--ok, #15803D); color: var(--ok, #15803D); background: var(--ok-tint, #DCFCE7); } .ds-stamp--amber { border-color: var(--accent-hover, #B45309); color: var(--accent-ink, #92400E); background: var(--accent-tint, #FEF3C7); }"
+    },
+    {
+      "name": "9:16 Proof Plate",
+      "kind": "custom",
+      "refersTo": "proof-plate",
+      "description": "Signature bordered dark media plate housing the 9:16 video stage and live watermark overlay.",
+      "html": "<aside class=\"ds-proof-plate\">\n  <div class=\"ds-plate-head\">\n    <span class=\"ds-plate-title\">PROOF PLATE · 9:16</span>\n    <button type=\"button\" class=\"ds-plate-toggle is-on\">\n      <svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\"/><path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\"/><path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\"/></svg>\n      <span>Overlay On</span>\n    </button>\n  </div>\n  <div class=\"ds-proof-stage\">\n    <div class=\"ds-proof-empty\">\n      <svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\"/><path d=\"m6.2 5.3 3.1 3.9\"/><path d=\"m12.4 3.4 3.1 4\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/></svg>\n      <strong>No clip loaded</strong>\n      <span>Generate with AI or drop a local clip.</span>\n    </div>\n    <span class=\"ds-proof-wm-text\">Athal Hub</span>\n    <span class=\"ds-proof-logo-fallback\">LOGO</span>\n  </div>\n  <div class=\"ds-plate-foot\">\n    <span>Waiting for source...</span>\n    <span class=\"ds-plate-res\">1080×1920</span>\n  </div>\n</aside>",
+      "css": ".ds-proof-plate { width: 260px; border: 2px solid var(--border-strong, #1C1917); border-radius: var(--radius-md, 6px); background: var(--bg-plate, #141210); color: var(--ink-on-dark, #F4EFE6); padding: 12px; display: flex; flex-direction: column; gap: 10px; font-family: var(--font-sans, 'Barlow', sans-serif); } .ds-plate-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-plate-title { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-on-dark, #F4EFE6); } .ds-plate-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; border: 1px solid #44403C; background: var(--bg-plate-well, #1D1A17); color: var(--ink-on-dark-muted, #A8A29E); font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; } .ds-plate-toggle.is-on { border-color: var(--accent, #D97706); color: #FCD34D; } .ds-plate-toggle:focus-visible { outline: 2px solid var(--accent, #D97706); outline-offset: 2px; } .ds-proof-stage { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 360px; background: #0A0908; border: 1px solid #35302B; border-radius: var(--radius-sm, 4px); overflow: hidden; display: flex; align-items: flex-start; justify-content: center; } .ds-proof-empty { padding: 28px 18px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink-on-dark-muted, #A8A29E); font-size: 12px; } .ds-proof-empty strong { font-size: 13px; color: var(--ink-on-dark, #F4EFE6); } .ds-proof-wm-text { position: absolute; top: 10px; right: 10px; padding: 2px 7px; border-radius: 3px; background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.88); font-weight: 600; font-size: 11px; } .ds-proof-logo-fallback { position: absolute; right: 9px; bottom: 12px; border: 1px dashed #F59E0B; background: rgba(245, 158, 11, 0.2); color: #FCD34D; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 2px; } .ds-plate-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; color: var(--ink-on-dark-muted, #A8A29E); border-top: 1px solid #2D2925; padding-top: 8px; } .ds-plate-res { color: var(--accent, #D97706); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Archival Reel Index",
+    "overview": "LoopFlow is built as a tactile archival reel index and proofing desk in warm daylight card stock, treating every daily vertical Reel as an inspectable physical record across three explicit pipeline stages: source acquisition, 1080p60 FFmpeg watermarking, and Chrome CDP publishing. Rather than adopting a glowing dark-mode media dashboard, the workspace anchors human input and configuration on sunlit paper and bone sheets while isolating live video proofing and terminal output inside high-contrast dark plates.\n\nHierarchy relies on tonal paper stepping, `1px` and `2px` hairline rules, and monospace stamped tokens instead of heavy elevation or decorative gradients. Every active control—from prompt entry and quick-tag chips to live watermark sliders—sits at flat rest until focused, clicked, or promoted to an explicit pipeline stage, keeping daily single-operator throughput crisp, scannable, and free of modal interruptions.",
+    "keyCharacteristics": [
+      "Daylight archival card stock (`#F4EFE6` paper ground, `#EAE3D5` utility rail, `#FFFDF9` bone sheets) contrasted with bordered dark media plates (`#141210`) for video proofing and execution logs.",
+      "Single-hue Athal-amber accent (`#D97706` / `#F59E0B`) paired with espresso-carbon ink (`#1C1917`) so primary actions and focus rings remain unambiguous without white-on-amber contrast failures.",
+      "Explicit stamped status vocabulary (`#15803D`, `#B91C1C`, `#1D4ED8`, `#92400E`) rendered in uppercase `JetBrains Mono` with tabular numerals.",
+      "Flat-by-default structural planes separated by `1px` warm stone hairlines (`#C9BFA9`), reserving shadows strictly for floating notifications and tactile slider thumbs.",
+      "Crisp `150ms`–`180ms` exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`) transitions that communicate state changes without decorative motion."
+    ],
+    "rules": [
+      {
+        "name": "The Espresso-on-Amber Rule",
+        "body": "Never place white or cream text on Amber Primary (`#D97706`) or Amber Bright (`#F59E0B`) buttons; pair amber button fills exclusively with Espresso Ink (`#1C1917`), and use Amber Ink (`#92400E`) on Amber Tint (`#FEF3C7`) for stamped badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Plate Isolation Rule",
+        "body": "Reserve near-black surfaces (`#141210`, `#0A0908`) strictly for the Proof Plate and the Terminal Log Well so video framing and streaming logs retain dark-room contrast inside a daylight workspace.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Every numeric readout that updates or aligns across rows—percentages, step indices, character counters, file sizes, timestamps, and slider readouts—must use `JetBrains Mono` with `font-variant-numeric: tabular-nums` so digits never jitter during polling.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Sheets, buttons, pipeline cards, and the Proof Plate carry zero box-shadow at rest or on hover; state changes communicate through border darkening (`#C9BFA9` → `#1C1917`), background tint swaps, and a subtle `1px` active press (`translateY(1px)`).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** anchor all light workspaces on `#F4EFE6` Paper Ground, `#EAE3D5` Archival Rail, and `#FFFDF9` Bone Sheets separated by `1px solid #C9BFA9` hairlines.",
+      "**Do** pair `#F59E0B` / `#D97706` amber button fills exclusively with `#1C1917` Espresso Ink text to guarantee daylight contrast.",
+      "**Do** render every status token, step index, counter, file path, and progress metric in `JetBrains Mono` with `font-variant-numeric: tabular-nums`.",
+      "**Do** keep live video proofing (`#141210` / `#0A0908`) and execution logs (`#141210`) inside bordered dark plates rather than dark-theming the entire page.",
+      "**Do** enforce `prefers-reduced-motion: reduce` and keep transitions between `120ms` and `220ms` using `cubic-bezier(0.16, 1, 0.3, 1)`."
+    ],
+    "donts": [
+      "**Don't** introduce glassmorphism (`backdrop-filter`), neon glows, or ambient drop shadows on `.sheet`, `.spec-group`, or `.proof-plate` surfaces.",
+      "**Don't** put white (`#FFFFFF` / `#FFFDF9`) text on Amber Primary (`#D97706`) or Amber Bright (`#F59E0B`) backgrounds.",
+      "**Don't** add pill radii (`9999px`) to buttons, chips, or stamped tokens—preserve the `3px`–`6px` archival card-stock geometry.",
+      "**Don't** block the studio with modal `alert()` or `confirm()` dialogs; route transient feedback through the `#toast-tray` at bottom-right."
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "ui/index.html"
+        ],
+        "createdAt": "2026-11-27T18:16:52.137Z",
+        "reason": "user confirmed: selected Archival Reel Index (#F4EFE6) in direction decision round"
+      }
+    ]
+  }
+}
